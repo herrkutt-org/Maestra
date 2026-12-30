@@ -20,6 +20,7 @@ platform :ios do
   desc "Register the app identifier and create its provisioning profile (run once)"
   lane :setup_signing do
     setup_ci if ENV["CI"]
+    ENV["MATCH_READONLY"] = "false" # setup_ci turns this on, which would block creating the profile
     api_key
     Spaceship::ConnectAPI::BundleId.find(APP_IDENTIFIER) ||
       Spaceship::ConnectAPI::BundleId.create(name: "Maestra", identifier: APP_IDENTIFIER, platform: "IOS")
