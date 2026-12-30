@@ -10,6 +10,7 @@ video ─▶ VideoTracker ─▶ [FrameSample] ─▶ TrajectoryBuilder ─▶ M
 | Part | Role |
 |---|---|
 | `Sources/MaestraMotion` | The engine. Uses only frameworks available on both iPhone and Mac. |
+| `Sources/MaestraRubric` | Scoring categories, score descriptions, exercises and the sums behind a result. No dependencies. |
 | `Sources/MaestraStore` | Saved sessions: one folder each, holding the original video, raw tracking and a description. |
 | `Sources/maestra-track` | Mac command-line tool around the engine. |
 | `Sources/SyntheticConductor` | Simulated conductor with known wrist positions. Tests only; every frame is labelled. |
@@ -80,6 +81,9 @@ traced copy includes the sound. Backups are already switched off (decision 15).
 
 **17. Sound will be analysed on the phone with Apple's own frameworks** (AVFoundation and Accelerate): no uploads, no running
 costs. The analysis will be a separate module, so the hand-tracking engine does not depend on audio.
+
+**18. Scores are levels, not percentages.** The conductor chooses a described level and the app does the sums. This avoids
+false precision. Scores are stored per session with the rubric version.
 
 ## Known limits
 

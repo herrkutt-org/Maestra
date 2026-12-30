@@ -1,4 +1,5 @@
 import MaestraMotion
+import MaestraRubric
 import MaestraStore
 import PhotosUI
 import SwiftUI
@@ -21,6 +22,7 @@ struct HomeView: View {
                     case .failed(let message): failure(message)
                     }
                     if !store.sessions.isEmpty { sessions }
+                    practice
                 }
                 .padding(20)
                 .frame(maxWidth: 700)
@@ -97,11 +99,24 @@ struct HomeView: View {
         .card()
     }
 
+    private var practice: some View {
+        NavigationLink { PracticeView() } label: {
+            HStack {
+                Label("Practice exercises", systemImage: "figure.mind.and.body").font(.headline)
+                Spacer()
+                Image(systemName: "chevron.right").foregroundStyle(Theme.secondary).accessibilityHidden(true)
+            }
+            .card()
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
     private var sessions: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Saved sessions").font(.system(.title2, design: .serif))
             ForEach(store.sessions) { session in
-                NavigationLink(value: session.id) { SessionRow(session: session, bytes: store.library.size(of: session)) }
+                NavigationLink(value: session.id) { SessionRow(session: session, bytes: store.library.size(of: session), result: store.assessments[session.id]?.result) }
                     .buttonStyle(.plain)
             }
         }
@@ -111,6 +126,7 @@ struct HomeView: View {
 private struct SessionRow: View {
     let session: Session
     let bytes: Int
+    let result: AssessmentResult?
 
     var body: some View {
         HStack(spacing: 12) {
@@ -118,6 +134,9 @@ private struct SessionRow: View {
                 Text(session.name).font(.headline).lineLimit(2)
                 Text("\(session.createdAt.formatted(date: .abbreviated, time: .omitted)) · \(clock(session.duration)) · \(Int64(bytes).formatted(.byteCount(style: .file)))")
                     .font(.footnote).foregroundStyle(Theme.secondary)
+                if let overall = result?.overall, let level = result?.overallLevel {
+                    LevelLabel(level: level, text: "Self-assessment \(overall)% · \(level.title)").font(.footnote)
+                }
             }
             Spacer()
             Image(systemName: "chevron.right").foregroundStyle(Theme.secondary).accessibilityHidden(true)

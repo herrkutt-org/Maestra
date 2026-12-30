@@ -13,6 +13,10 @@ enum Theme {
     static let mirroring = Color(red: 45 / 255, green: 176 / 255, blue: 186 / 255)
     static let independent = Color(red: 201 / 255, green: 65 / 255, blue: 127 / 255)
     static let resting = Color(red: 91 / 255, green: 110 / 255, blue: 145 / 255)
+    // Score levels, always shown with their names.
+    static let emerald = Color(red: 52 / 255, green: 199 / 255, blue: 123 / 255)
+    static let orange = Color(red: 255 / 255, green: 159 / 255, blue: 67 / 255)
+    static let red = Color(red: 255 / 255, green: 107 / 255, blue: 107 / 255)
     static let nonDominant = Color(red: 0.72, green: 0.36, blue: 1.0)
 }
 

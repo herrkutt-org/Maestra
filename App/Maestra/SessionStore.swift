@@ -1,11 +1,15 @@
 import Foundation
 import MaestraMotion
+import MaestraRubric
 import MaestraStore
 
 /// The saved sessions shown in the app.
 @MainActor
 final class SessionStore: ObservableObject {
     @Published private(set) var sessions: [Session] = []
+    @Published private(set) var assessments: [UUID: Assessment] = [:]
+    /// Sessions whose scores exist but could not be read. They are never overwritten.
+    @Published private(set) var unreadableScores: Set<UUID> = []
     @Published var problem: String?
     let library: SessionLibrary
 
@@ -16,6 +20,9 @@ final class SessionStore: ObservableObject {
         attempt {
             try library.prepare()
             sessions = try library.sessions()
+        }
+        for session in sessions {
+            do { assessments[session.id] = try library.assessment(for: session) } catch { unreadableScores.insert(session.id) }
         }
     }
 
@@ -34,6 +41,19 @@ final class SessionStore: ObservableObject {
         attempt {
             try library.delete(session)
             sessions.removeAll { $0.id == session.id }
+            assessments[session.id] = nil
+        }
+    }
+
+    /// Changes the scores for a session and saves them at once.
+    func score(_ session: Session, _ change: (inout Assessment) -> Void) {
+        guard !unreadableScores.contains(session.id) else { return }
+        var assessment = assessments[session.id] ?? Assessment()
+        change(&assessment)
+        guard assessment != assessments[session.id] else { return }
+        attempt {
+            try library.save(assessment, for: session)
+            assessments[session.id] = assessment
         }
     }
 

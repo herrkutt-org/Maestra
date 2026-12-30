@@ -1,5 +1,6 @@
 import Foundation
 import MaestraMotion
+import MaestraRubric
 
 /// One analysed video kept on the device.
 public struct Session: Codable, Identifiable, Equatable, Sendable {
@@ -79,6 +80,17 @@ public struct SessionLibrary: Sendable {
         try JSONDecoder().decode(MotionTrack.self, from: Data(contentsOf: folder(session).appendingPathComponent(Self.tracking)))
     }
 
+    /// Nil when the session has not been scored. A file that exists but cannot be read is an error, so it is never overwritten unseen.
+    public func assessment(for session: Session) throws -> Assessment? {
+        let file = folder(session).appendingPathComponent(Self.scores)
+        guard FileManager.default.fileExists(atPath: file.path) else { return nil }
+        return try JSONDecoder().decode(Assessment.self, from: Data(contentsOf: file))
+    }
+
+    public func save(_ assessment: Assessment, for session: Session) throws {
+        try JSONEncoder().encode(assessment).write(to: folder(session).appendingPathComponent(Self.scores), options: .atomic)
+    }
+
     public func videoURL(for session: Session) -> URL { folder(session).appendingPathComponent(session.videoFile) }
 
     /// Bytes used by the session on this device.
@@ -90,6 +102,7 @@ public struct SessionLibrary: Sendable {
     private static let unfinished = "unfinished-"
     private static let description = "session.json"
     private static let tracking = "tracking.json"
+    private static let scores = "assessment.json"
 
     private func folder(_ session: Session) -> URL { root.appendingPathComponent(session.id.uuidString) }
 }

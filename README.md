@@ -6,7 +6,7 @@ An iPhone app, in development, that helps music educators study and improve thei
 
 ## Where things stand
 
-**v0.5.** Give it a conducting video and it returns a copy with both wrists traced (electric blue for
+**v0.6.** Give it a conducting video and it returns a copy with both wrists traced (electric blue for
 the dominant hand, purple for the other), estimated beats marked in yellow, a tempo estimate, and a
 timeline of when the non-dominant hand mirrors, moves independently or rests. The iPhone app is in
 `App/` and reaches phones through TestFlight.

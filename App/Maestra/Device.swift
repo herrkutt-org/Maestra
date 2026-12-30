@@ -17,17 +17,27 @@ enum Device {
 struct PlayerSurface: UIViewRepresentable {
     let player: AVPlayer
 
+    /// Holds the player only while on screen. Two screens can show the same video, but AVFoundation
+    /// draws it in one place at a time.
     final class LayerView: UIView {
         override class var layerClass: AnyClass { AVPlayerLayer.self }
+        var player: AVPlayer? { didSet { connect() } }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            connect()
+        }
+
+        private func connect() { (layer as? AVPlayerLayer)?.player = window == nil ? nil : player }
     }
 
     func makeUIView(context: Context) -> LayerView {
         let view = LayerView()
-        (view.layer as? AVPlayerLayer)?.player = player
+        view.player = player
         return view
     }
 
     func updateUIView(_ view: LayerView, context: Context) {
-        (view.layer as? AVPlayerLayer)?.player = player
+        view.player = player
     }
 }

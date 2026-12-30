@@ -89,6 +89,8 @@ private struct SessionContent: View {
     let video: URL
     let showVideo: () -> Void
     @StateObject private var review: ReviewPlayer
+    @State private var isScoring = false
+    @State private var isShowingResult = false
 
     init(session: Session, analysis: SessionAnalysis, video: URL, showVideo: @escaping () -> Void) {
         self.session = session
@@ -103,6 +105,7 @@ private struct SessionContent: View {
         VStack(alignment: .leading, spacing: 20) {
             ReviewPlayerView(review: review, track: analysis.track, beats: analysis.beats.beats)
                 .id(Self.videoID)
+            ScoreCard(session: session, onScore: { isScoring = true }, onResult: { isShowingResult = true })
             BeatCard(analysis: analysis.beats)
             HandCard(hands: analysis.hands, duration: session.duration) { time in
                 review.play(from: time)
@@ -112,6 +115,16 @@ private struct SessionContent: View {
             ExportCard(video: video, track: analysis.track, beats: analysis.beats.beats, style: review.style)
         }
         .onDisappear { review.pause() }
+        .navigationDestination(isPresented: $isScoring) {
+            ScoringView(session: session, analysis: analysis, review: review)
+        }
+        .navigationDestination(isPresented: $isShowingResult) {
+            ResultView(session: session) { time in
+                isShowingResult = false
+                review.play(from: time)
+                showVideo()
+            }
+        }
     }
 
     private var quality: some View {

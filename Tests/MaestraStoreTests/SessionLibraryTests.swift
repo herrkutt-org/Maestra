@@ -1,5 +1,6 @@
 import Foundation
 import MaestraMotion
+import MaestraRubric
 import Testing
 @testable import MaestraStore
 
@@ -80,6 +81,20 @@ import Testing
         #expect(try library().sessions().isEmpty)
         #expect(!FileManager.default.fileExists(atPath: half.path))
         #expect(FileManager.default.fileExists(atPath: unreadable.path))
+    }
+
+    @Test func assessmentIsKeptWithItsSession() throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let library = try library()
+        let session = try library.add(video: video(), track: track, name: "Scored", dominant: .right)
+        #expect(try library.assessment(for: session) == nil)
+        var assessment = Assessment(date: Date(timeIntervalSince1970: 0))
+        assessment.update(.beat) { $0.answer = .level(.proficient) }
+        try library.save(assessment, for: session)
+        let renamed = try library.rename(session, to: "Renamed")
+        #expect(try library.assessment(for: renamed) == assessment)
+        try Data("damaged".utf8).write(to: root.appendingPathComponent("\(session.id.uuidString)/assessment.json"))
+        #expect(throws: (any Error).self) { try library.assessment(for: session) }
     }
 
     @Test func libraryIsKeptOutOfBackups() throws {

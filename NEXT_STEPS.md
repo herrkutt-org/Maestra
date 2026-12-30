@@ -2,11 +2,9 @@
 
 ## Now
 
-1. **Test 0.5 on the iPhone:** save, reopen, rename and delete a session; slow motion; frame and beat stepping; the switches;
-   and sharing a traced copy.
-2. **Build self-assessment scoring.** The rubric research below has to come first, because each score needs a described standard.
-3. **Then the music and conducting comparison**, metronome first. It is planned in `docs/MUSIC_COMPARISON.md`. Clips 1 and 2
-   there can be recorded at any time, and would also prove the existing tempo estimate.
+1. **Test 0.6 on the iPhone:** score a session, mark a moment, leave part way and come back, then check the results.
+2. **Review the score descriptions** with the conductor: does each level match how a conducting teacher would describe it?
+3. **Music and conducting comparison**, metronome first (`docs/MUSIC_COMPARISON.md`). It needs clips 1 and 2 from that plan.
 
 The full order is in `ROADMAP.md`.
 
@@ -57,4 +55,5 @@ Secrets used: `TEAMID`, `GH_PAT`, `MATCH_PASSWORD`, `FASTLANE_KEY_ID`, `FASTLANE
 
 ## 4. Rubric research
 
-Needed for self-assessment scoring, which is next. See `ASSESSMENT_RUBRIC.md`.
+Conducting technique is done to version 1. What is still missing, including a graduate-level rubric, is listed in
+`ASSESSMENT_RUBRIC.md`.

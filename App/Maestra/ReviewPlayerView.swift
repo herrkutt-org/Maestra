@@ -1,28 +1,14 @@
 import MaestraMotion
 import SwiftUI
 
-/// The video with its traces drawn live, and controls for studying it closely.
-struct ReviewPlayerView: View {
+/// The video with its traces drawn live. Tapping it plays or pauses.
+struct ReviewPicture: View {
     @ObservedObject var review: ReviewPlayer
     let track: MotionTrack
     let beats: [Beat]
+    let maxHeight: Double
 
     var body: some View {
-        VStack(spacing: 14) {
-            picture
-            scrubber
-            controls
-            Picker("Speed", selection: $review.speed) {
-                Text("¼ speed").tag(0.25)
-                Text("½ speed").tag(0.5)
-                Text("Full speed").tag(1.0)
-            }
-            .pickerStyle(.segmented)
-            layers
-        }
-    }
-
-    private var picture: some View {
         ZStack {
             PlayerSurface(player: review.player)
             TimelineView(.animation(paused: !review.isPlaying)) { _ in
@@ -39,8 +25,8 @@ struct ReviewPlayerView: View {
         .accessibilityAddTraits(.isButton)
         .accessibilityHint("Plays or pauses")
         .accessibilityAction { review.toggle() }
-        // Limits an upright video to 520 points tall, so the controls stay on screen with it.
-        .frame(maxWidth: 520 * track.width / track.height)
+        // Limits the height of an upright video, so the controls stay on screen with it.
+        .frame(maxWidth: maxHeight * track.width / track.height)
         .frame(maxWidth: .infinity)
     }
 
@@ -53,6 +39,18 @@ struct ReviewPlayerView: View {
                 cg.scaleBy(x: 1, y: -1)
                 renderer.draw(at: time, size: size, in: cg)
             }
+        }
+    }
+}
+
+/// Position, play, and stepping by frame or beat.
+struct ReviewControls: View {
+    @ObservedObject var review: ReviewPlayer
+
+    var body: some View {
+        VStack(spacing: 14) {
+            scrubber
+            controls
         }
     }
 
@@ -74,7 +72,7 @@ struct ReviewPlayerView: View {
     private var controls: some View {
         HStack {
             button("backward.end.fill", "Previous beat", caption: "Beat") { review.stepBeat(false) }
-                .disabled(beats.isEmpty)
+                .disabled(review.timeline.beats.isEmpty)
             button("chevron.left", "Previous frame", caption: "Frame") { review.stepFrame(false) }
             Button { review.toggle() } label: {
                 Image(systemName: review.isPlaying ? "pause.circle.fill" : "play.circle.fill")
@@ -83,7 +81,7 @@ struct ReviewPlayerView: View {
             .accessibilityLabel(review.isPlaying ? "Pause" : "Play")
             button("chevron.right", "Next frame", caption: "Frame") { review.stepFrame(true) }
             button("forward.end.fill", "Next beat", caption: "Beat") { review.stepBeat(true) }
-                .disabled(beats.isEmpty)
+                .disabled(review.timeline.beats.isEmpty)
         }
         .buttonStyle(.plain)
         .foregroundStyle(Theme.gold)
@@ -99,6 +97,27 @@ struct ReviewPlayerView: View {
             .contentShape(Rectangle())
         }
         .accessibilityLabel(name)
+    }
+}
+
+/// The full review player: video, controls, speed and layers.
+struct ReviewPlayerView: View {
+    @ObservedObject var review: ReviewPlayer
+    let track: MotionTrack
+    let beats: [Beat]
+
+    var body: some View {
+        VStack(spacing: 14) {
+            ReviewPicture(review: review, track: track, beats: beats, maxHeight: 520)
+            ReviewControls(review: review)
+            Picker("Speed", selection: $review.speed) {
+                Text("¼ speed").tag(0.25)
+                Text("½ speed").tag(0.5)
+                Text("Full speed").tag(1.0)
+            }
+            .pickerStyle(.segmented)
+            layers
+        }
     }
 
     private var layers: some View {

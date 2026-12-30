@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0 (2026-12-30)
+
+- Added self-assessment: 12 categories scored one at a time with the video in view, with notes and marked moments. Scores
+  save as they are made and stay with the session.
+- Added results: overall figure with coverage, strengths, three things to work on, and every category with its weight.
+- Added 17 practice exercises matched to the categories, each saying where it came from.
+- Researched the score descriptions. Sources, support and limits are in `ASSESSMENT_RUBRIC.md`.
+- 0.5 was confirmed on the iPhone: sessions survive closing the app, and traces stay on the hands during playback.
+
 ## 0.5.0 (2026-12-30)
 
 - Added saved sessions: each analysed video is kept on the phone with its results and can be reopened, renamed or deleted.
