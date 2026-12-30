@@ -1,0 +1,123 @@
+import AVFoundation
+import CoreGraphics
+import CoreImage
+import CoreText
+import Foundation
+
+public struct OverlayStyle: Sendable {
+    /// The conductor's dominant (usually baton) hand.
+    public var dominant: Side = .right
+    /// Seconds of motion shown behind each hand.
+    public var trailDuration = 1.5
+
+    // Overlay colours from the project brief: electric blue and purple.
+    static let dominantColour = CGColor(srgbRed: 0.10, green: 0.62, blue: 1.0, alpha: 1)
+    static let nonDominantColour = CGColor(srgbRed: 0.72, green: 0.36, blue: 1.0, alpha: 1)
+
+    public init(dominant: Side = .right, trailDuration: Double = 1.5) {
+        self.dominant = dominant
+        self.trailDuration = trailDuration
+    }
+}
+
+/// Draws hand trails over the original video, keeping its audio.
+public struct OverlayRenderer: Sendable {
+    let track: MotionTrack
+    let style: OverlayStyle
+
+    public init(track: MotionTrack, style: OverlayStyle = .init()) {
+        self.track = track
+        self.style = style
+    }
+
+    public func export(video: URL, to destination: URL) async throws {
+        let asset = AVURLAsset(url: video)
+        let composition = try await AVVideoComposition.videoComposition(with: asset) { request in
+            let extent = request.sourceImage.extent
+            guard let overlay = image(at: request.compositionTime.seconds, size: extent.size) else {
+                request.finish(with: request.sourceImage, context: nil)
+                return
+            }
+            let placed = CIImage(cgImage: overlay)
+                .transformed(by: .init(translationX: extent.origin.x, y: extent.origin.y))
+            request.finish(with: placed.composited(over: request.sourceImage), context: nil)
+        }
+        guard let session = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetHighestQuality) else {
+            throw MotionError.exportFailed("no compatible export preset")
+        }
+        session.videoComposition = composition
+        session.outputURL = destination
+        session.outputFileType = .mp4
+        await session.export()
+        guard session.status == .completed else {
+            throw MotionError.exportFailed(session.error?.localizedDescription ?? "unknown error")
+        }
+    }
+
+    /// A transparent overlay for one moment in time.
+    func image(at time: Double, size: CGSize) -> CGImage? {
+        guard let context = CGContext(
+            data: nil, width: Int(size.width), height: Int(size.height), bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else { return nil }
+        let unit = min(size.width, size.height) / 1080
+        for side in [style.dominant.opposite, style.dominant] {
+            draw(track.trajectory(side), at: time, colour: colour(side), size: size, unit: unit, in: context)
+        }
+        drawLegend(size: size, unit: unit, in: context)
+        return context.makeImage()
+    }
+
+    private func colour(_ side: Side) -> CGColor {
+        side == style.dominant ? OverlayStyle.dominantColour : OverlayStyle.nonDominantColour
+    }
+
+    private func draw(_ hand: HandTrajectory, at time: Double, colour: CGColor, size: CGSize, unit: Double, in context: CGContext) {
+        func place(_ p: TrajectoryPoint) -> CGPoint { CGPoint(x: p.x * size.width, y: (1 - p.y) * size.height) }
+        context.setLineCap(.butt) // round caps overlap and look beaded when translucent
+        for segment in hand.segments {
+            let visible = segment.filter { $0.time <= time + 0.001 && $0.time >= time - style.trailDuration }
+            for (a, b) in zip(visible, visible.dropFirst()) {
+                let freshness = 1 - (time - b.time) / style.trailDuration
+                context.setStrokeColor(colour.copy(alpha: 0.15 + 0.85 * max(0, freshness))!)
+                context.setLineWidth((4 + 7 * freshness) * unit)
+                context.move(to: place(a))
+                context.addLine(to: place(b))
+                context.strokePath()
+            }
+            // Mark the hand only while it is genuinely being tracked.
+            if let head = visible.last, time - head.time <= 0.05 {
+                let c = place(head), r = 13 * unit
+                let dot = CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)
+                context.setFillColor(colour)
+                context.fillEllipse(in: dot)
+                context.setStrokeColor(CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 0.95))
+                context.setLineWidth(3 * unit)
+                context.strokeEllipse(in: dot)
+            }
+        }
+    }
+
+    private func drawLegend(size: CGSize, unit: Double, in context: CGContext) {
+        let rows = [style.dominant, style.dominant.opposite].map { side in
+            (side, "\(side == style.dominant ? "Dominant" : "Non-dominant") hand (\(side.rawValue))")
+        }
+        let margin = 32 * unit, rowHeight = 42 * unit
+        let panel = CGRect(x: margin, y: margin, width: 410 * unit, height: rowHeight * 2 + 24 * unit)
+        context.setFillColor(CGColor(srgbRed: 9 / 255, green: 19 / 255, blue: 38 / 255, alpha: 0.9))
+        context.addPath(CGPath(roundedRect: panel, cornerWidth: 16 * unit, cornerHeight: 16 * unit, transform: nil))
+        context.fillPath()
+        let font = CTFontCreateUIFontForLanguage(.system, 26 * unit, nil)!
+        for (i, row) in rows.enumerated() {
+            let y = panel.maxY - 12 * unit - rowHeight * (Double(i) + 0.5)
+            context.setFillColor(colour(row.0))
+            context.fillEllipse(in: CGRect(x: panel.minX + 20 * unit, y: y - 9 * unit, width: 18 * unit, height: 18 * unit))
+            let text = NSAttributedString(string: row.1, attributes: [
+                NSAttributedString.Key(kCTFontAttributeName as String): font,
+                NSAttributedString.Key(kCTForegroundColorAttributeName as String): CGColor(srgbRed: 0.96, green: 0.97, blue: 0.98, alpha: 1),
+            ])
+            context.textPosition = CGPoint(x: panel.minX + 54 * unit, y: y - 9 * unit)
+            CTLineDraw(CTLineCreateWithAttributedString(text), context)
+        }
+    }
+}

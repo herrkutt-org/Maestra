@@ -1,0 +1,64 @@
+# Signing and TestFlight for Maestra, following the NightStride setup.
+default_platform(:ios)
+
+APP_IDENTIFIER = "com.#{ENV["TEAMID"]}.maestra"
+PROJECT = File.expand_path("../App/Maestra.xcodeproj", __dir__)
+
+def api_key
+  app_store_connect_api_key(
+    key_id: ENV["FASTLANE_KEY_ID"],
+    issuer_id: ENV["FASTLANE_ISSUER_ID"],
+    key_content: ENV["FASTLANE_KEY"]
+  )
+end
+
+def match_login
+  Base64.strict_encode64("#{ENV["GITHUB_REPOSITORY_OWNER"]}:#{ENV["GH_PAT"]}")
+end
+
+platform :ios do
+  desc "Register the app identifier and create its provisioning profile (run once)"
+  lane :setup_signing do
+    setup_ci if ENV["CI"]
+    api_key
+    Spaceship::ConnectAPI::BundleId.find(APP_IDENTIFIER) ||
+      Spaceship::ConnectAPI::BundleId.create(name: "Maestra", identifier: APP_IDENTIFIER, platform: "IOS")
+    # Reuses the distribution certificate shared with the other apps; never renews or revokes it.
+    match(
+      type: "appstore",
+      force: false,
+      renew_expired_certs: false,
+      git_basic_authorization: match_login,
+      app_identifier: [APP_IDENTIFIER]
+    )
+  end
+
+  desc "Build Maestra and send it to TestFlight"
+  lane :beta do
+    setup_ci if ENV["CI"]
+    key = api_key
+    sh("cd ../App && xcodegen generate")
+    update_project_team(path: PROJECT, teamid: ENV["TEAMID"])
+    build = latest_testflight_build_number(app_identifier: APP_IDENTIFIER, api_key: key, initial_build_number: 0) + 1
+    increment_build_number(xcodeproj: PROJECT, build_number: build)
+    match(type: "appstore", readonly: true, git_basic_authorization: match_login, app_identifier: [APP_IDENTIFIER])
+    profiles = lane_context[SharedValues::MATCH_PROVISIONING_PROFILE_MAPPING]
+    update_code_signing_settings(
+      path: PROJECT,
+      profile_name: profiles[APP_IDENTIFIER],
+      code_sign_identity: "iPhone Distribution",
+      targets: ["Maestra"],
+      bundle_identifier: APP_IDENTIFIER
+    )
+    gym(
+      project: PROJECT,
+      scheme: "Maestra",
+      configuration: "Release",
+      destination: "generic/platform=iOS",
+      export_method: "app-store",
+      output_name: "Maestra.ipa",
+      buildlog_path: "buildlog"
+    )
+    upload_to_testflight(api_key: key, ipa: "Maestra.ipa", skip_waiting_for_build_processing: true)
+  end
+end

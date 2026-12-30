@@ -1,0 +1,20 @@
+import SwiftUI
+
+/// Colours from the project brief.
+enum Theme {
+    static let background = Color(red: 9 / 255, green: 19 / 255, blue: 38 / 255)
+    static let card = Color(red: 22 / 255, green: 36 / 255, blue: 61 / 255)
+    static let gold = Color(red: 252 / 255, green: 206 / 255, blue: 130 / 255)
+    static let text = Color(red: 245 / 255, green: 247 / 255, blue: 250 / 255)
+    static let secondary = Color(red: 181 / 255, green: 199 / 255, blue: 227 / 255)
+    static let dominant = Color(red: 0.10, green: 0.62, blue: 1.0)
+    static let nonDominant = Color(red: 0.72, green: 0.36, blue: 1.0)
+}
+
+extension View {
+    func card() -> some View {
+        padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+}

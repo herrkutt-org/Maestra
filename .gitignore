@@ -1,0 +1,30 @@
+.DS_Store
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+# Never commit credentials
+.env
+.env.*
+*.p8
+*.p12
+*.mobileprovision
+# Never commit recordings: they may show students
+Recordings/
+Output/
+*.mov
+*.mp4
+*.m4v
+*.motion.json
+
+# Generated on the build machine
+App/*.xcodeproj/
+*.ipa
+*.dSYM.zip
+buildlog/
+fastlane/report.xml
+vendor/
+
+# Kept on this Mac only: names real people
+*.private.md

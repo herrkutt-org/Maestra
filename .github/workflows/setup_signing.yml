@@ -1,0 +1,34 @@
+# Run once, before the first TestFlight build.
+name: "1. Set up signing"
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FASTLANE_SKIP_UPDATE_CHECK: true
+
+jobs:
+  signing:
+    name: Set up signing
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - name: Select Xcode
+        run: sudo xcode-select --switch /Applications/Xcode_27.1.app/Contents/Developer
+      - name: Install fastlane
+        run: bundle install
+      # Apple rejects API logins if the runner's clock has drifted
+      - name: Sync clock
+        run: sudo sntp -sS time.windows.com
+      - name: Register app and create profile
+        run: bundle exec fastlane setup_signing
+        env:
+          TEAMID: ${{ secrets.TEAMID }}
+          GH_PAT: ${{ secrets.GH_PAT }}
+          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+          FASTLANE_KEY_ID: ${{ secrets.FASTLANE_KEY_ID }}
+          FASTLANE_ISSUER_ID: ${{ secrets.FASTLANE_ISSUER_ID }}
+          FASTLANE_KEY: ${{ secrets.FASTLANE_KEY }}

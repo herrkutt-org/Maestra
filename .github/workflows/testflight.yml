@@ -1,0 +1,43 @@
+# Builds a signed app and sends it to TestFlight.
+name: "2. Build for TestFlight"
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FASTLANE_SKIP_UPDATE_CHECK: true
+
+jobs:
+  testflight:
+    name: Build and upload
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - name: Select Xcode
+        run: sudo xcode-select --switch /Applications/Xcode_27.1.app/Contents/Developer
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Install fastlane
+        run: bundle install
+      # Apple rejects API logins if the runner's clock has drifted
+      - name: Sync clock
+        run: sudo sntp -sS time.windows.com
+      - name: Build and upload
+        run: bundle exec fastlane beta
+        env:
+          TEAMID: ${{ secrets.TEAMID }}
+          GH_PAT: ${{ secrets.GH_PAT }}
+          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+          FASTLANE_KEY_ID: ${{ secrets.FASTLANE_KEY_ID }}
+          FASTLANE_ISSUER_ID: ${{ secrets.FASTLANE_ISSUER_ID }}
+          FASTLANE_KEY: ${{ secrets.FASTLANE_KEY }}
+      - name: Keep the build log if something failed
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: buildlog
+          path: buildlog
+          if-no-files-found: ignore

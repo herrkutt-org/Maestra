@@ -1,0 +1,41 @@
+# Next steps
+
+## 1. Try a real conducting video (decides everything else)
+
+Record 1–2 minutes of the conductor conducting **alone, with no students in shot**:
+
+- landscape, on a tripod, 3–5 m away, at chest height, from the ensemble's viewpoint
+- head to hips and the full reach of both hands in frame; stand low
+- plain background, sleeves that contrast with it, 1080p at 60 fps
+- include 30 seconds of plain 4/4 with an audible metronome, then something lyrical
+
+```bash
+scripts/track.sh path/to/video.mov
+```
+
+**Pass:** each hand tracked in at least 95% of frames, with no visible left/right swaps in plain 4/4. These are proposed
+targets. If it fails, compare hand-landmark detection and MediaPipe on the same clip.
+
+## 2. First real measurement: beats and tempo
+
+1. Find the low turning points in the dominant wrist's path.
+2. Convert the intervals to tempo and steadiness.
+3. Check against the metronome and hand-marked beats on the real clip.
+4. Mark detected beats in yellow on the overlay.
+
+## 3. Get onto the conductor's iPhone
+
+GitHub builds the app and sends it to TestFlight, following the NightStride setup. No Xcode is needed on this Mac.
+
+1. The repository stays public so it can use the organization's signing secrets on GitHub's free plan. Keep real names,
+   recordings and student information out of it.
+2. The **Tests** workflow runs on every push and compiles the iPhone app.
+3. Run **1. Set up signing** once. It registers `com.<team id>.maestra` and reuses the existing certificate.
+4. In App Store Connect, the owner creates the Maestra app record with that identifier. Apple has no automatic way to do it.
+5. Run **2. Build for TestFlight**, then invite the conductor as a tester.
+
+Secrets used: `TEAMID`, `GH_PAT`, `MATCH_PASSWORD`, `FASTLANE_KEY_ID`, `FASTLANE_ISSUER_ID`, `FASTLANE_KEY`.
+
+## 4. Rubric research
+
+See `ASSESSMENT_RUBRIC.md`.

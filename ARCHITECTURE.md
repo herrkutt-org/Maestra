@@ -1,0 +1,63 @@
+# Architecture
+
+## Shape
+
+```
+video ─▶ VideoTracker ─▶ [FrameSample] ─▶ TrajectoryBuilder ─▶ MotionTrack ─▶ OverlayRenderer ─▶ video
+          Apple Vision     raw detections    clean, split paths   (also JSON)
+```
+
+| Part | Role |
+|---|---|
+| `Sources/MaestraMotion` | The engine. Uses only frameworks available on both iPhone and Mac. |
+| `Sources/maestra-track` | Mac command-line tool around the engine. |
+| `Sources/SyntheticConductor` | Simulated conductor with known wrist positions. Tests only; every frame is labelled. |
+| `Sources/maestra-synth` | Writes that simulated clip to a file. |
+| `App/` | SwiftUI iPhone app: choose a video, trace it, play the result. Uses `MaestraMotion` directly. |
+| `fastlane/`, `.github/workflows/` | Signing, building and TestFlight upload on GitHub. |
+
+Planned: separate modules for scoring and AI coaching.
+
+## Decisions
+
+**1. Native Swift; no Python prototype.** Vision runs on the Mac with the same interface as on iPhone, so
+experiments here are already app code. Python would mean writing the tracking twice. Revisit it if a custom model
+(for example baton-tip detection) has to be trained.
+
+**2. Apple Vision before MediaPipe.** It is built in, free, private and has no dependencies. MediaPipe is the
+fallback if Vision proves too weak on real footage.
+
+**3. Track wrists first.** At 3–5 m a hand is small in the frame, and a wrist from whole-body pose should be steadier
+than finger landmarks. Hand landmarks and the baton tip come later.
+
+**4. Never invent motion.** Long gaps and impossible jumps break the line instead of being drawn through, and each
+hand reports the share of frames in which it was tracked. Scores must carry that coverage forward.
+
+**5. Smooth without delay.** Smoothing looks equally forwards and backwards in time, so beat points are not shifted
+late. This suits recorded video; live feedback would need a different filter.
+
+**6. Measure relative to the body.** Speeds use shoulder widths, not pixels, so camera distance matters less.
+
+**7. Keep raw detections.** The JSON stores unfiltered data so later versions can re-analyse without re-tracking.
+
+**8. AI coaching (v1.3) sits behind one provider interface.** It should receive measurements and selected evidence, not
+whole recordings, by default. It needs explicit consent, and API keys must never ship inside the app; that implies a
+small server, which is a cost to agree first.
+
+**9. SwiftData, Swift Charts, AVKit and PDFKit** are accepted as proposed in the brief. No departures so far apart from
+decision 1.
+
+**10. Build on GitHub, not on this Mac.** The owner already has an Apple Developer membership and working signing
+secrets, and the Mac lacks space for Xcode. The cost is a slower loop and no simulator here. The Xcode project is
+generated from `App/project.yml`. Workflows reuse the shared certificate and never renew or revoke it. The repository
+is public because shared secrets do not reach private repositories on the free plan; tests run on every push.
+
+## Known limits
+
+- **Unproven on real people.** The accuracy figures come from a drawn figure on a plain background.
+- 2D only: movement towards or away from the camera is mostly invisible.
+- Wrists only: no fingers, baton or ictus detection yet.
+- If hands cross or are hidden, left and right may swap. Sudden swaps are cut; slow ones may not be.
+- The largest person at the start is assumed to be the conductor. A student nearer the camera would be chosen instead.
+- Speed on the development Mac (M2) was about 100 frames per second on the 6-second 720p simulated clip, and 24 on a
+  first run while tests were also running. 1080p at 60 fps and iPhone speed have not been measured.
