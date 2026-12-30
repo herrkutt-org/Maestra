@@ -20,6 +20,10 @@ targets. If it fails, compare hand-landmark detection and MediaPipe on the same 
 
 ## 2. Prove the beat and tempo estimate
 
+On 2026-12-30 the iPhone marked 63 beats in the first real clip, matching the Mac exactly. One shallow inward beat was
+missed (it rose 0.09 shoulder widths; the limit is 0.1). Proposed fix: accept a shallower turn only when it falls near the
+middle of a double-length gap.
+
 A first version is in 0.3. To check it:
 
 1. Record about 30 seconds of plain 4/4 with an audible metronome at a known tempo, landscape, 60 fps, closer to the camera.
