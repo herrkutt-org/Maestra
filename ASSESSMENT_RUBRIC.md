@@ -23,6 +23,9 @@
 | Facial expression and communication | 5% | Weak evidence at 3–5 m |
 | **Total** | **100%** | |
 
+The planned music and conducting comparison (`docs/MUSIC_COMPARISON.md`) could later support "Tempo and rhythmic precision",
+but it stays an observation and feeds no score until it has been tested on real recordings.
+
 ## Rehearsal technique
 
 | Category | Weight |

@@ -1,10 +1,20 @@
 # Next steps
 
+## Now
+
+1. **Test 0.5 on the iPhone:** save, reopen, rename and delete a session; slow motion; frame and beat stepping; the switches;
+   and sharing a traced copy.
+2. **Build self-assessment scoring.** The rubric research below has to come first, because each score needs a described standard.
+3. **Then the music and conducting comparison**, metronome first. It is planned in `docs/MUSIC_COMPARISON.md`. Clips 1 and 2
+   there can be recorded at any time, and would also prove the existing tempo estimate.
+
+The full order is in `ROADMAP.md`.
+
 ## 1. Try a real conducting video
 
 First clip passed on 2026-12-30. Crossed hands, 60 fps and a music stand are still untested.
 
-Record 1–2 minutes of the conductor conducting **alone, with no students in shot**:
+Record 1–2 minutes of the conductor conducting **alone in shot**:
 
 - landscape, on a tripod, 3–5 m away, at chest height, from the ensemble's viewpoint
 - head to hips and the full reach of both hands in frame; stand low
@@ -30,10 +40,7 @@ A first version is in 0.3. To check it:
 3. Compare the yellow markers with beats marked by hand, counting missed and extra ones.
 4. Then separate real unsteadiness from the shape of the beat pattern, probably by comparing the same beat in each bar.
 
-Also ask the conductor whether the mirroring and independent moments in 0.4 match how the gestures were intended.
-
-**Planned after this:** a review player (slow motion, frame by frame, jump to a beat, switch traces on and off) with saved
-sessions; then self-assessment and practice exercises; then AI coaching, once the measurements are proven.
+The metronome recordings for the music comparison (`docs/MUSIC_COMPARISON.md`, clips 1 to 4) cover this check too.
 
 ## 3. Get onto the conductor's iPhone
 
@@ -50,4 +57,4 @@ Secrets used: `TEAMID`, `GH_PAT`, `MATCH_PASSWORD`, `FASTLANE_KEY_ID`, `FASTLANE
 
 ## 4. Rubric research
 
-See `ASSESSMENT_RUBRIC.md`.
+Needed for self-assessment scoring, which is next. See `ASSESSMENT_RUBRIC.md`.

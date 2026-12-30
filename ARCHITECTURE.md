@@ -73,6 +73,14 @@ one block of tracking; revisit when progress charts need searching across sessio
 **15. Sessions are excluded from backups.** This keeps recordings off iCloud, but they are lost if the phone is lost or the
 app is deleted.
 
+**16. Only the conductor is filmed.** Decided by the product owner on 2026-12-30, because this is a learning tool for the
+conductor. The brief's ideas for blurring or cropping students are therefore not planned. Live recordings may still contain
+students' voices, so audio stays on the phone; the app must say so when the music comparison is built, and warn that a shared
+traced copy includes the sound. Backups are already switched off (decision 15).
+
+**17. Sound will be analysed on the phone with Apple's own frameworks** (AVFoundation and Accelerate): no uploads, no running
+costs. The analysis will be a separate module, so the hand-tracking engine does not depend on audio.
+
 ## Known limits
 
 - **Lightly tested on real people:** one clip, checked by eye. The measured accuracy figures come from a drawn figure.
@@ -87,7 +95,7 @@ app is deleted.
 - 2D only: movement towards or away from the camera is mostly invisible.
 - Wrists only: no fingers or baton detection yet.
 - If hands cross or are hidden, left and right may swap. Sudden swaps are cut; slow ones may not be.
-- The largest person at the start is assumed to be the conductor. A student nearer the camera would be chosen instead.
+- The largest person at the start is assumed to be the conductor. Only the conductor should be in shot (decision 16).
 - Speed on the development Mac (M2) was about 100 frames per second on the 6-second 720p simulated clip, and 24 on a
   first run while tests were also running. An iPhone took
   about 15 seconds for a 39-second 30 fps clip. 60 fps has not been measured.

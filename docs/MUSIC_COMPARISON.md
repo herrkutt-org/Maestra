@@ -1,0 +1,82 @@
+# Music and conducting comparison
+
+> **Status: planned, not built.** Requested by the product owner on 2026-12-30. It comes right after self-assessment scoring.
+
+## What it does
+
+- Analyses the sound already in the video, entirely on the phone. No uploads and no running costs.
+- Estimates the music's beats and tempo and shows them next to the conducting tempo.
+- Shows where the two drift apart, and how quickly one follows the other after a tempo change.
+- Shows whether the gesture is ahead of or behind the sound, and how that changes over time.
+- Lets the user tap any of those moments to play the video from there.
+
+## Ask first: what is the sound?
+
+| Order | Sound | Who follows whom | What the comparison means |
+|---|---|---|---|
+| 1 | Metronome | Conductor follows a known pulse | Accuracy. Also checks the existing beat and tempo detection. |
+| 2 | Recorded music | Conductor follows the music | How closely and how quickly the conductor follows. |
+| 3 | Live ensemble | Ensemble follows the conductor | How the ensemble responds. A delay is expected. |
+
+Build and test in this order. Do not start a stage until the one before works on real recordings.
+
+## Rules for honest results
+
+- A small, steady gap between gesture and sound is normal with a live band. Report **changes** in the gap; never present the
+  gap itself as an error.
+- Check for half and double tempo. When the music and gesture tempos differ by about two times, treat it as a likely counting
+  difference and say so, not as a disagreement.
+- If the beat is unclear (slow, lyrical, rubato or quiet sound), say so and show no estimate. Do this for each stretch of the
+  video, so one unclear passage does not hide the clear ones.
+- Show an observation, not a score, until it has been tested on real recordings.
+
+## Limits on timing to allow for
+
+- Sound takes about 3 milliseconds to travel each metre, so a source 5 m from the phone is heard about 15 ms late. The app
+  cannot measure that distance.
+- A frame lasts 33 ms at 30 fps and 17 ms at 60 fps.
+- Beats are taken from the low point of the wrist, which may not be where the conductor or the players feel the beat.
+
+Small gaps are therefore uncertain. Measure the real error in the metronome stage and show nothing finer than that.
+
+## Privacy
+
+- Videos only ever show the conductor. Live recordings may still pick up students' voices.
+- Audio is analysed and kept on the phone. The app must say this where the user chooses the kind of sound, and must warn for
+  live recordings that voices may be included.
+- "Share a traced copy" includes the sound, so it needs the same warning.
+
+## How it will be tested
+
+| Stage | Proposed pass mark |
+|---|---|
+| Metronome | Sound tempo within 1% of the setting and gesture tempo within 2%, at slow, medium and fast tempos. Known tempo changes are found, and deliberately early and late conducting is told apart. |
+| Recorded music | Tempo agrees with beats tapped by hand. A rubato passage is reported as unclear. |
+| Live ensemble | The conductor agrees with the moments shown. Steady gaps are not flagged. |
+
+Simulated clicks with known timing come first, as with the hand tracking.
+
+## Recordings needed
+
+For every clip: conductor only in shot, phone sideways on a tripod, 60 fps, hands and baton fully in frame, the original file
+rather than a traced copy, and a note of the tempo and what happens when. Play sound through a speaker, not headphones, so the
+phone can hear it.
+
+| # | Sound | Recording | Length |
+|---|---|---|---|
+| 1 | Metronome | Plain 4/4 at 60, 100 and 140, one clip each | 40 s each |
+| 2 | Metronome | At 80: with the click, then deliberately early, then deliberately late | 20 s of each |
+| 3 | Metronome | A change from 80 to 100 part way through | 60 s |
+| 4 | Metronome | Smooth, legato gestures at 80 | 40 s |
+| 5 | Recorded | A steady piece with a clear beat, such as a march | 1–2 min |
+| 6 | Recorded | A piece with an obvious tempo change | 1–2 min |
+| 7 | Recorded | Something slow, lyrical or rubato, which should be reported as unclear | 1–2 min |
+| 8 | Live | A steady passage | 2–3 min |
+| 9 | Live | A passage with a planned tempo change | 2–3 min |
+| 10 | Live | A slow or lyrical passage | 1–2 min |
+
+Clips 1 and 2 are enough to start. Check the school's rules on recording students' voices before making clips 8 to 10.
+
+## Later idea
+
+Compare gesture size with how loud the music is.

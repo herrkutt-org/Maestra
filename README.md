@@ -6,7 +6,7 @@ An iPhone app, in development, that helps music educators study and improve thei
 
 ## Where things stand
 
-**v0.4.** Give it a conducting video and it returns a copy with both wrists traced (electric blue for
+**v0.5.** Give it a conducting video and it returns a copy with both wrists traced (electric blue for
 the dominant hand, purple for the other), estimated beats marked in yellow, a tempo estimate, and a
 timeline of when the non-dominant hand mirrors, moves independently or rests. The iPhone app is in
 `App/` and reaches phones through TestFlight.
@@ -36,6 +36,7 @@ scripts/test.sh
 |---|---|
 | `PROJECT_BRIEF.md` | The original brief |
 | `ROADMAP.md` | Versions and what each must prove |
+| `docs/MUSIC_COMPARISON.md` | Plan for comparing the conducting with the music |
 | `ARCHITECTURE.md` | Technical decisions, reasons and known limits |
 | `ASSESSMENT_RUBRIC.md` | Draft rubrics and their research status |
 | `NEXT_STEPS.md` | What to do next, including the path to the iPhone |

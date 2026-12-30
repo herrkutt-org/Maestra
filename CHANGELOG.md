@@ -8,6 +8,7 @@
 - Traces are now drawn live, so each hand and the beats can be switched on or off and the trail length changed. A traced
   copy for sharing is made only when asked for.
 - "Independent" has its own colour instead of sharing purple with the non-dominant hand.
+- Planned, not built: music and conducting comparison. Recorded the decision that only the conductor is filmed.
 - On the first real clip in 0.4 the phone showed 64 beats, 102 beats per minute, 15% mirroring, 18% independent and 66%
   resting. The conductor agreed with the moments marked.
 

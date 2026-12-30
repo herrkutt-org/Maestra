@@ -11,6 +11,8 @@ Rules for any AI coding tool (Codex, Claude Code, ChatGPT). Read `NEXT_STEPS.md`
 - Never present simulated data or invented analysis as real. Show coverage and confidence.
 - Do not claim academic sources or endorsements that have not been checked.
 - This repository is public. Never commit names or personal details; files ending `.private.md` stay local.
-- Never commit recordings, results or credentials. Videos may show students.
+- Never commit recordings, results or credentials.
+- Videos only ever show the conductor, because this is a learning tool for them. Live recordings may still contain students'
+  voices, so keep audio on the phone and say so in the app wherever live sound is used or shared.
 - Ask before adding a recurring cost, uploading a recording, or sending video to an outside service.
 - Update `CHANGELOG.md` and `NEXT_STEPS.md` with each change, and `ARCHITECTURE.md` for each significant decision.
