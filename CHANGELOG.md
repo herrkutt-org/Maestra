@@ -1,7 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.7.1 (2026-12-30)
 
+- Added a diagnostic file for each session: raw wrist tracking, results, sudden-sound times, technical details and a note. No
+  video or sound. Scores only if switched on. Named after the session, with the time of export.
+- Added `scripts/diagnose.sh`, which compares what the phone showed with what the current code gives.
+- First real metronome recording: tempo heard 80.0 for a setting of 80, gesture tempo 79 on the phone. Early and late did
+  **not** pass: the beats were paired wrongly, so the figures shown in 0.7 for that recording were not reliable.
+- Maestra now says when early and late are too unclear to call, instead of showing doubtful figures.
 - Score descriptions, version 2: refined using a master's conducting form, a master's-level diploma, a graduate syllabus,
   graduate audition requirements and a band directors' self-evaluation form. Categories and weights are unchanged.
 - Results scored with the earlier descriptions say so.

@@ -4,8 +4,10 @@
 
 1. **Test 0.6 on the iPhone:** score a session, mark a moment, leave part way and come back, then check the results.
 2. **Review the score descriptions** with the conductor: does each level match how a conducting teacher would describe it?
-3. **Test the metronome comparison (0.7) on a real recording.** Start with clip 2 in `docs/MUSIC_COMPARISON.md`, then clip 1.
-   It has only been tested on simulated clicks. Do not start the recorded-music stage until it passes.
+3. **Make early and late reliable** by following the whole bar pattern (`docs/MUSIC_COMPARISON.md`, "First real recording").
+   Check it on that recording, then on clip 1. Do not start the recorded-music stage until it passes.
+4. **Use diagnostic files:** the conductor exports one from a session, then run
+   `scripts/diagnose.sh "path/to/file.maestra.json"`. Never commit these files.
 
 The full order is in `ROADMAP.md`.
 

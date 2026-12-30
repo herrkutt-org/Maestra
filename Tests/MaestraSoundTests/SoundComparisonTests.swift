@@ -79,6 +79,23 @@ import Testing
         #expect(result.relation == .unrelated && result.points.isEmpty && result.usualGap == nil && result.steadyTempo != nil)
     }
 
+    @Test func gapsNearHalfABeatAreCalledUnclear() {
+        // As in the first real metronome recording: drifting early until a whole beat ahead.
+        let clicks = SimulatedSound.steady(80, to: 60)
+        let result = SoundComparison(runs: run(clicks), gesture: conduct(clicks) { -0.75 * min(1, max(0, ($0 - 20) / 20)) })
+        #expect(result.isUnclear && result.usualGap == nil && result.moments.isEmpty && result.points.isEmpty)
+        #expect(result.steadyTempo != nil)
+        let steady = SoundComparison(runs: run(clicks), gesture: conduct(clicks) { _ in 0.37 })
+        #expect(steady.isUnclear)
+    }
+
+    @Test func tooManyMissingBeatsAreCalledUnclear() {
+        let clicks = SimulatedSound.steady(80, to: 60)
+        let gesture = conduct(clicks).enumerated().filter { $0.offset % 10 < 7 }.map(\.element)
+        #expect(SoundComparison(runs: run(clicks), gesture: gesture).isUnclear)
+        #expect(!SoundComparison(runs: run(clicks), gesture: conduct(clicks)).isUnclear)
+    }
+
     @Test func oneLongBeatIsNotATempoChange() throws {
         let clicks = SimulatedSound.steady(80, to: 60).map { $0 < 30 ? $0 : $0 + 0.12 }
         let result = SoundComparison(runs: run(clicks), gesture: conduct(clicks))

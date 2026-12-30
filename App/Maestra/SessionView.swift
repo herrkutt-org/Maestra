@@ -117,6 +117,7 @@ private struct SessionContent: View {
             }
             quality
             ExportCard(video: video, track: analysis.track, beats: analysis.beats.beats, style: review.style)
+            DiagnosticCard(session: session, video: video, track: analysis.track)
         }
         .onDisappear { review.pause() }
         .navigationDestination(isPresented: $isScoring) {

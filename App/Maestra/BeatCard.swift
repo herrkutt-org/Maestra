@@ -24,7 +24,7 @@ struct BeatCard: View {
             }
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Circle().fill(Theme.beat).frame(width: 12, height: 12).accessibilityHidden(true)
-                Text("Yellow dots mark the lowest points of your dominant hand. This is experimental and hasn't been checked against a metronome. It can count a rebound as a beat or miss a very smooth one. Some variation comes from the shape of the beat pattern, not from unsteady timing.")
+                Text("Yellow dots mark the lowest points of your dominant hand. This is experimental and has been checked against a metronome only once: 79 for a setting of 80. It can count a rebound as a beat or miss a smooth or sideways one. Some variation comes from the shape of the beat pattern, not from unsteady timing.")
                     .font(.footnote).foregroundStyle(Theme.secondary)
             }
         }

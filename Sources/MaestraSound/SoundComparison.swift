@@ -40,6 +40,8 @@ public struct SoundComparison: Sendable {
     public var relation = Relation.unrelated
     public var points: [Point] = []
     public var usualGap: Double?
+    /// The beats and sounds could not be paired reliably, so early and late are not reported.
+    public var isUnclear = false
     public var moments: [Moment] = []
     public var changes: [TempoChange] = []
     /// Sounds per minute over the whole video, or nil if the tempo changed.
@@ -49,6 +51,11 @@ public struct SoundComparison: Sendable {
     /// Gap changes smaller than this are not reported. Video frames, the wrist's low point and the distance the sound
     /// travels each add uncertainty of this order.
     public static let smallestChange = 0.05
+
+    /// Past about a third of a beat, "very early" for one click and "very late" for the one before look the same.
+    static let clearShare = 0.35
+    /// With more clicks than this lacking a beat, a pairing can slip to the next beat unnoticed.
+    static let requiredBeats = 0.8
 
     public init(runs separate: [PulseRun], gesture: [Double]) {
         let runs = Self.joined(separate)
@@ -70,7 +77,7 @@ public struct SoundComparison: Sendable {
         guard relation != .unrelated else { return }
         let matches = pulses.map { Self.match($0, gesture, relation) }
         let gaps = matches.flatMap { $0.map(\.gap) }
-        guard gaps.count >= 8 else { return }
+        guard gaps.count >= 8 else { isUnclear = true; return }
         // A value that really occurred: averaging the middle two could land between two habits.
         let usual = gaps.sorted()[gaps.count / 2]
         usualGap = usual
@@ -98,8 +105,22 @@ public struct SoundComparison: Sendable {
                 changing.append(change.time...(first.map { after[$0].time } ?? pulse.run.end))
             }
             append(matched, smooth[n], pulse, usual, limit, changing)
+            var beat = pulse.periods.isEmpty ? 0 : ClickDetector.median(pulse.periods[...])
+            if case .beatsPerClick(let count) = relation { beat /= Double(count) }
+            // A late reaction to a new tempo is expected, so it is not held against the pairing.
+            let far = zip(matched, smooth[n]).filter { match, gap in
+                abs(gap ?? 0) > Self.clearShare * beat && !changing.contains { $0.contains(match.time) }
+            }
+            if far.count >= 4 { isUnclear = true }
         }
         changes = settled
+        if relation == .same, Double(gaps.count) < Self.requiredBeats * Double(pulses.reduce(0) { $0 + $1.times.count }) { isUnclear = true }
+        if isUnclear {
+            usualGap = nil
+            points = []
+            moments = []
+            for i in changes.indices { changes[i].beatsToSettle = nil }
+        }
     }
 
     private mutating func append(_ matched: [Match], _ smooth: [Double?], _ pulse: Pulse, _ usual: Double, _ limit: Double,

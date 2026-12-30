@@ -5,6 +5,12 @@ import Testing
 @Suite struct ClickDetectorTests {
     private func detect(_ sound: SimulatedSound) async throws -> [PulseRun] { ClickDetector().runs(in: sound.envelope()) }
 
+    @Test func savedSoundsGiveTheSameMetronome() {
+        let envelope = SimulatedSound(duration: 30, clicks: SimulatedSound.steady(80, to: 30), noise: 0.05, notesPerSecond: 2).envelope()
+        let detector = ClickDetector(), runs = detector.runs(in: envelope)
+        #expect(!runs.isEmpty && detector.runs(from: detector.onsets(in: envelope, minimumSalience: 0.1)) == runs)
+    }
+
     @Test func readsAFileWithoutShiftingTheTiming() async throws {
         let clicks = SimulatedSound.steady(120, to: 8)
         let url = try SimulatedSound(duration: 8, clicks: clicks).write()

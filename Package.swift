@@ -21,6 +21,8 @@ let package = Package(
         .target(name: "MaestraRubric"),
         // Mac command-line prototype around the engine.
         .executableTarget(name: "maestra-track", dependencies: ["MaestraMotion", "MaestraSound"]),
+        // Reads a diagnostic file made by the app.
+        .executableTarget(name: "maestra-diagnose", dependencies: ["MaestraStore", "MaestraMotion", "MaestraSound"]),
         // SIMULATED conductor with known hand positions. Test use only.
         .target(name: "SyntheticConductor"),
         .executableTarget(name: "maestra-synth", dependencies: ["SyntheticConductor"]),

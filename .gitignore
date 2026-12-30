@@ -17,6 +17,8 @@ Output/
 *.mp4
 *.m4v
 *.motion.json
+# Diagnostic files are named after a session and may contain notes
+*.maestra.json
 
 # Generated on the build machine
 App/*.xcodeproj/

@@ -141,7 +141,12 @@ struct SoundResult: View {
                     .foregroundStyle(Theme.secondary)
             } else {
                 tempos
-                if let relation { Text(relation).font(.subheadline) }
+                if comparison.isUnclear {
+                    Text("Too unclear to call early or late").font(.headline)
+                    Text("The beats Maestra found don't pair up reliably with the clicks. This happens when beats move mostly sideways, or when the gesture is around half a beat from the click, where early and late look the same.")
+                        .font(.subheadline).foregroundStyle(Theme.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if let relation { Text(relation).font(.subheadline) }
                 if comparison.usualGap != nil {
                     chart("Tempo, in beats per minute", tempoChart)
                     chart("Your gesture against the sound", gapChart)
@@ -150,7 +155,7 @@ struct SoundResult: View {
                 changes
                 heard
             }
-            Text("An observation, not a score. It hasn't been tested on real recordings yet. A small, steady gap is normal: video frames, the distance to the speaker and where you feel the beat all add to it. Differences under about 50 milliseconds are not reported.")
+            Text("An observation, not a score. It has been tested on only one real recording so far. A small, steady gap is normal: video frames, the distance to the speaker and where you feel the beat all add to it. Differences under about 50 milliseconds are not reported.")
                 .font(.footnote).foregroundStyle(Theme.secondary)
         }
     }

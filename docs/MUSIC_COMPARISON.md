@@ -1,6 +1,6 @@
 # Music and conducting comparison
 
-> **Status: metronome stage built in 0.7, tested only on simulated clicks.** It has not passed its real-recording check.
+> **Status: metronome stage built in 0.7. Tempo passed its first real recording; early and late did not (see below).**
 > Recorded music and live ensemble are not built. Requested by the product owner on 2026-12-30.
 
 ## What it does
@@ -55,6 +55,28 @@ Only click times are saved (`sound.json`), never extra audio.
 Before the minimum was raised from 8 to 12 clicks, 4 of 200 minutes of random sounds were wrongly taken for a metronome; all
 four had 8 to 10 clicks. Reactions to a tempo change came out within one beat for delays of up to 4 beats; longer delays are
 less reliable. Expect worse on real recordings.
+
+## First real recording (2026-12-30)
+
+Plain 4/4 at 80, meant as 20 seconds each with the click, early, then late. 30 fps, landscape.
+
+| Check | Result |
+|---|---|
+| Metronome tempo | 80.0 ✔. 84 or 85 of 85 clicks heard; the audio decoder varies very slightly between runs |
+| Gesture tempo | 79 on the phone, 80.8 on the Mac ✔ within 2% |
+| Beats found | 72 to 74 of about 85 ✘ |
+| Early and late told apart | ✘ |
+
+- For the first 20 seconds the beats moved mostly sideways. Beats are taken from the wrist's low points, so many were missed.
+- The gesture then ran further and further ahead, by about 20 to 40 seconds reaching roughly a whole beat. Half a beat early
+  and half a beat late look the same when beats are paired one at a time, so the pairing slipped.
+- One- or two-frame tracking glitches near the bottom of the gesture added a few false beats.
+
+**Next approach:** follow the phase of the whole repeating bar pattern, mainly its sideways motion, instead of pairing single
+beats. In a trial, four versions of this agreed: steady for 20 seconds, then up to about 0.8 s early near 40 seconds, then
+about 0.4 s off. Following it continuously avoids slipping by a beat. It is not built yet.
+
+Until then the app reports "Too unclear to call early or late" when gaps pass 35% of a beat or over 20% of clicks have no beat.
 
 ## Privacy
 

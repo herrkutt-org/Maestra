@@ -33,17 +33,29 @@ public struct ClickDetector {
         runs(in: try await SoundEnvelope.read(url, progress: progress))
     }
 
-    struct Onset {
-        var time: Double
+    /// Sounds weaker than this are not used to find a metronome.
+    public static let usableSalience = 0.3
+
+    /// A sound that starts suddenly.
+    public struct Onset: Codable, Equatable, Sendable {
+        public var time: Double
         /// Prominence compared with the strongest nearby sounds, from 0 to 1.
-        var salience: Double
+        public var salience: Double
     }
+
+    /// Every sudden sound, including ones too weak to use, for a diagnostic file.
+    public func onsets(of url: URL, progress: (@Sendable (Double) -> Void)? = nil) async throws -> [Onset] {
+        onsets(in: try await SoundEnvelope.read(url, progress: progress), minimumSalience: 0.1)
+    }
+
+    /// Finds the metronome again from saved sounds.
+    public func runs(from onsets: [Onset]) -> [PulseRun] { chains(onsets.filter { $0.salience >= Self.usableSalience }).filter(isClear) }
 
     func runs(in envelope: SoundEnvelope) -> [PulseRun] { chains(onsets(in: envelope)).filter(isClear) }
 
     // MARK: Sounds that start suddenly
 
-    func onsets(in envelope: SoundEnvelope) -> [Onset] {
+    func onsets(in envelope: SoundEnvelope, minimumSalience: Double = Self.usableSalience) -> [Onset] {
         let flux = envelope.onsets.map(Double.init)
         guard flux.count > 20 else { return [] }
         let step = Double(SoundEnvelope.hop) / SoundEnvelope.sampleRate
@@ -69,7 +81,7 @@ public struct ClickDetector {
             while high < peaks.count, Double(peaks[high].index - peak.index) * step <= 2.5 { high += 1 }
             let strongest = peaks[low..<high].map(\.height).sorted(by: >).prefix(3)
             let salience = min(1, peak.height / (strongest.reduce(0, +) / Double(strongest.count)))
-            if salience >= 0.3 {
+            if salience >= minimumSalience {
                 result.append(Onset(time: attack(near: envelope.time(ofOnset: Double(peak.index)), in: envelope), salience: salience))
             }
         }
