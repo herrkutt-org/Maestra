@@ -20,11 +20,13 @@ targets:
         product: MaestraStore
       - package: MaestraPackage
         product: MaestraRubric
+      - package: MaestraPackage
+        product: MaestraSound
     settings:
       base:
         SWIFT_VERSION: "5.0"
         PRODUCT_BUNDLE_IDENTIFIER: com.$(DEVELOPMENT_TEAM).maestra
-        MARKETING_VERSION: "0.6"
+        MARKETING_VERSION: "0.7"
         CURRENT_PROJECT_VERSION: "1"
         VERSIONING_SYSTEM: apple-generic
         CODE_SIGN_STYLE: Manual

@@ -1,5 +1,6 @@
 import Foundation
 import MaestraMotion
+import MaestraSound
 
 let usage = """
 Usage: maestra-track <video> [--out <folder>] [--dominant left|right] [--trail <seconds>]
@@ -86,6 +87,21 @@ do {
     let hands = HandComparator().analyse(track, dominant: style.dominant)
     print("Non-dominant hand: " + HandRelationship.Kind.allCases
         .map { String(format: "%@ %.0f%%", $0.rawValue, hands.fraction($0) * 100) }.joined(separator: ", "))
+    // Looks for a metronome only. Ordinary music is reported as no clear metronome.
+    do {
+        let runs = try await ClickDetector().detect(input)
+        let sound = SoundComparison(runs: runs, gesture: analysis.beats.map(\.time))
+        if runs.isEmpty { print("Sound: no clear metronome heard") }
+        for run in runs { print(String(format: "Metronome: %d clicks heard from %.1f to %.1f s", run.clicks.count, run.start, run.end)) }
+        if let tempo = sound.steadyTempo { print(String(format: "Metronome tempo: %.1f", tempo)) }
+        if let usual = sound.usualGap { print(String(format: "Gesture against sound: usually %+.0f ms (minus is early), relation %@", usual * 1000, String(describing: sound.relation))) }
+        for moment in sound.moments { print(String(format: "  %.1f to %.1f s: up to %+.0f ms from usual", moment.start, moment.end, moment.change * 1000)) }
+        for change in sound.changes {
+            print(String(format: "  Tempo change at %.1f s: %.0f to %.0f, together again after %@", change.time, change.from, change.to, change.beatsToSettle.map { "\($0) beats" } ?? "an unknown time"))
+        }
+    } catch SoundError.noSound {
+        print("Sound: none in this video")
+    }
     print("Video: \(videoOut.path)\nData:  \(dataOut.path)")
 } catch {
     fail("Error: \(error.localizedDescription)")

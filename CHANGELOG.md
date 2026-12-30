@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0 (2026-12-30)
+
+- Added the metronome stage of the music and conducting comparison: the metronome's tempo beside the gesture's, whether the
+  gesture was early or late, where that changed, and the reaction to a tempo change. Every moment can be played.
+- Maestra asks what the sound is first. Recorded music and live ensemble are listed as coming later.
+- Sound is analysed on the phone and only click times are saved. Sharing a traced copy now warns that it includes the sound.
+- Shown as an observation, not a score. Tested on simulated clicks only.
+
 ## 0.6.0 (2026-12-30)
 
 - Added self-assessment: 12 categories scored one at a time with the video in view, with notes and marked moments. Scores

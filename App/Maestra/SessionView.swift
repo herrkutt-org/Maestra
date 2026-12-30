@@ -111,6 +111,10 @@ private struct SessionContent: View {
                 review.play(from: time)
                 showVideo()
             }
+            SoundCard(session: session, video: video, beats: analysis.beats) { time in
+                review.play(from: time)
+                showVideo()
+            }
             quality
             ExportCard(video: video, track: analysis.track, beats: analysis.beats.beats, style: review.style)
         }
@@ -166,7 +170,7 @@ private struct ExportCard: View {
             Text("Share a traced copy").font(.system(.title3, design: .serif))
             switch phase {
             case .idle:
-                Text("Makes a new video with the traces you have switched on.").foregroundStyle(Theme.secondary)
+                Text("Makes a new video with the traces you have switched on. It includes the sound, so check for voices before you share it.").foregroundStyle(Theme.secondary)
                 Button("Prepare video") { prepare() }
             case .working:
                 HStack(spacing: 12) {

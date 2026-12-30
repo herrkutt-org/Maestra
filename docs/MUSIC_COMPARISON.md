@@ -1,6 +1,7 @@
 # Music and conducting comparison
 
-> **Status: planned, not built.** Requested by the product owner on 2026-12-30. It comes right after self-assessment scoring.
+> **Status: metronome stage built in 0.7, tested only on simulated clicks.** It has not passed its real-recording check.
+> Recorded music and live ensemble are not built. Requested by the product owner on 2026-12-30.
 
 ## What it does
 
@@ -38,6 +39,22 @@ Build and test in this order. Do not start a stage until the one before works on
 - Beats are taken from the low point of the wrist, which may not be where the conductor or the players feel the beat.
 
 Small gaps are therefore uncertain. Measure the real error in the metronome stage and show nothing finer than that.
+
+## How the metronome stage works
+
+1. `SoundEnvelope` reads the audio track and measures sudden rises in sound.
+2. `ClickDetector` links those into evenly spaced runs. A run needs at least 12 clicks and must be far steadier than chance.
+   Anything else is left out, so ordinary music should give "No clear metronome heard".
+3. `SoundComparison` pairs clicks with the beats found in the gesture. It removes the regular early or late low point of each
+   beat in the bar, averages over about eight beats, and reports changes of 50 ms or more from the usual gap.
+4. Half, double, triple and quadruple counting is named as a counting difference. Pulses that don't line up are not compared.
+
+Only click times are saved (`sound.json`), never extra audio.
+
+**Simulated results:** clicks were placed within about 3 ms in moderate noise. Quiet clicks in loud noise were not reported.
+Before the minimum was raised from 8 to 12 clicks, 4 of 200 minutes of random sounds were wrongly taken for a metronome; all
+four had 8 to 10 clicks. Reactions to a tempo change came out within one beat for delays of up to 4 beats; longer delays are
+less reliable. Expect worse on real recordings.
 
 ## Privacy
 

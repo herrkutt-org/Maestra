@@ -7,22 +7,26 @@ let package = Package(
     products: [
         .library(name: "MaestraMotion", targets: ["MaestraMotion"]),
         .library(name: "MaestraRubric", targets: ["MaestraRubric"]),
+        .library(name: "MaestraSound", targets: ["MaestraSound"]),
         .library(name: "MaestraStore", targets: ["MaestraStore"]),
     ],
     targets: [
         // The tracking engine. Shared, unchanged, with the future iPhone app.
         .target(name: "MaestraMotion"),
         // Saved sessions on the device.
-        .target(name: "MaestraStore", dependencies: ["MaestraMotion", "MaestraRubric"]),
+        .target(name: "MaestraStore", dependencies: ["MaestraMotion", "MaestraRubric", "MaestraSound"]),
+        // Listens to a video's sound on the device and compares it with the gesture.
+        .target(name: "MaestraSound"),
         // Scoring categories, score descriptions, exercises and the sums behind a result.
         .target(name: "MaestraRubric"),
         // Mac command-line prototype around the engine.
-        .executableTarget(name: "maestra-track", dependencies: ["MaestraMotion"]),
+        .executableTarget(name: "maestra-track", dependencies: ["MaestraMotion", "MaestraSound"]),
         // SIMULATED conductor with known hand positions. Test use only.
         .target(name: "SyntheticConductor"),
         .executableTarget(name: "maestra-synth", dependencies: ["SyntheticConductor"]),
         .testTarget(name: "MaestraMotionTests", dependencies: ["MaestraMotion", "SyntheticConductor"]),
-        .testTarget(name: "MaestraStoreTests", dependencies: ["MaestraStore", "MaestraMotion", "MaestraRubric"]),
+        .testTarget(name: "MaestraStoreTests", dependencies: ["MaestraStore", "MaestraMotion", "MaestraRubric", "MaestraSound"]),
+        .testTarget(name: "MaestraSoundTests", dependencies: ["MaestraSound"]),
         .testTarget(name: "MaestraRubricTests", dependencies: ["MaestraRubric"]),
     ]
 )

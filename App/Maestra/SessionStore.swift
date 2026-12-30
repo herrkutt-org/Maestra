@@ -1,6 +1,7 @@
 import Foundation
 import MaestraMotion
 import MaestraRubric
+import MaestraSound
 import MaestraStore
 
 /// The saved sessions shown in the app.
@@ -44,6 +45,11 @@ final class SessionStore: ObservableObject {
             assessments[session.id] = nil
         }
     }
+
+    /// Nil if the sound hasn't been analysed, or the file can't be read. It can always be worked out again from the video.
+    func sound(for session: Session) -> SoundRecord? { (try? library.sound(for: session)) ?? nil }
+
+    func save(_ sound: SoundRecord, for session: Session) { attempt { try library.save(sound, for: session) } }
 
     /// Changes the scores for a session and saves them at once.
     func score(_ session: Session, _ change: (inout Assessment) -> Void) {

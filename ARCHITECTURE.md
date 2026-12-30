@@ -11,6 +11,7 @@ video ─▶ VideoTracker ─▶ [FrameSample] ─▶ TrajectoryBuilder ─▶ M
 |---|---|
 | `Sources/MaestraMotion` | The engine. Uses only frameworks available on both iPhone and Mac. |
 | `Sources/MaestraRubric` | Scoring categories, score descriptions, exercises and the sums behind a result. No dependencies. |
+| `Sources/MaestraSound` | Finds a metronome in the sound and compares it with the gesture's beats. No dependencies. |
 | `Sources/MaestraStore` | Saved sessions: one folder each, holding the original video, raw tracking and a description. |
 | `Sources/maestra-track` | Mac command-line tool around the engine. |
 | `Sources/SyntheticConductor` | Simulated conductor with known wrist positions. Tests only; every frame is labelled. |

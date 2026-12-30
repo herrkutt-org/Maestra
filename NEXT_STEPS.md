@@ -4,7 +4,8 @@
 
 1. **Test 0.6 on the iPhone:** score a session, mark a moment, leave part way and come back, then check the results.
 2. **Review the score descriptions** with the conductor: does each level match how a conducting teacher would describe it?
-3. **Music and conducting comparison**, metronome first (`docs/MUSIC_COMPARISON.md`). It needs clips 1 and 2 from that plan.
+3. **Test the metronome comparison (0.7) on a real recording.** Start with clip 2 in `docs/MUSIC_COMPARISON.md`, then clip 1.
+   It has only been tested on simulated clicks. Do not start the recorded-music stage until it passes.
 
 The full order is in `ROADMAP.md`.
 

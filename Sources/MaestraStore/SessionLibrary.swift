@@ -1,6 +1,7 @@
 import Foundation
 import MaestraMotion
 import MaestraRubric
+import MaestraSound
 
 /// One analysed video kept on the device.
 public struct Session: Codable, Identifiable, Equatable, Sendable {
@@ -91,6 +92,17 @@ public struct SessionLibrary: Sendable {
         try JSONEncoder().encode(assessment).write(to: folder(session).appendingPathComponent(Self.scores), options: .atomic)
     }
 
+    /// Nil when the sound has not been analysed.
+    public func sound(for session: Session) throws -> SoundRecord? {
+        let file = folder(session).appendingPathComponent(Self.sound)
+        guard FileManager.default.fileExists(atPath: file.path) else { return nil }
+        return try JSONDecoder().decode(SoundRecord.self, from: Data(contentsOf: file))
+    }
+
+    public func save(_ sound: SoundRecord, for session: Session) throws {
+        try JSONEncoder().encode(sound).write(to: folder(session).appendingPathComponent(Self.sound), options: .atomic)
+    }
+
     public func videoURL(for session: Session) -> URL { folder(session).appendingPathComponent(session.videoFile) }
 
     /// Bytes used by the session on this device.
@@ -102,6 +114,7 @@ public struct SessionLibrary: Sendable {
     private static let unfinished = "unfinished-"
     private static let description = "session.json"
     private static let tracking = "tracking.json"
+    private static let sound = "sound.json"
     private static let scores = "assessment.json"
 
     private func folder(_ session: Session) -> URL { root.appendingPathComponent(session.id.uuidString) }

@@ -11,12 +11,13 @@ Each step should be tested by the conductor before the next begins. The last col
 | 0.4 | Hand independence | The conductor agreed with the moments marked ✔ | v1.2 |
 | 0.5 | Saved sessions and review player | On the iPhone ✔ | v1.0, v1.1 |
 | 0.6 | Self-assessment scoring and practice exercises | The conductor completes one ☐ · Descriptions reviewed ☐ | v1.0 |
+| 0.7 | Metronome stage of the music and conducting comparison | Simulated clicks only ☐ | New |
 
 ## To come, in order
 
 | # | Feature | Done when | Brief |
 |---|---|---|---|
-| 1 | **Music and conducting comparison:** the sound's beats and tempo beside the gesture's, in three stages: metronome, recorded music, live ensemble. See `docs/MUSIC_COMPARISON.md` | Each stage passes on real recordings before the next starts | New |
+| 1 | **Music and conducting comparison:** the sound's beats and tempo beside the gesture's, in three stages: metronome (built, awaiting a real recording), recorded music, live ensemble. See `docs/MUSIC_COMPARISON.md` | Each stage passes on real recordings before the next starts | New |
 | 2 | **Automatic scores**, only for what the camera can measure | Beat and tempo have passed the metronome check; scores agree with the conductor's own | v1.2 |
 | 3 | **Progress:** trends, comparisons, side-by-side videos | To be defined | v2.0 |
 | 4 | **Recording in the app**, with a setup guide and framing checks | A clip recorded in the app is analysed on the phone | v1.0 |

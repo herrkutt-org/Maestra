@@ -1,6 +1,7 @@
 import Foundation
 import MaestraMotion
 import MaestraRubric
+import MaestraSound
 import Testing
 @testable import MaestraStore
 
@@ -95,6 +96,16 @@ import Testing
         #expect(try library.assessment(for: renamed) == assessment)
         try Data("damaged".utf8).write(to: root.appendingPathComponent("\(session.id.uuidString)/assessment.json"))
         #expect(throws: (any Error).self) { try library.assessment(for: session) }
+    }
+
+    @Test func soundTimesAreKeptWithTheirSession() throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let library = try library()
+        let session = try library.add(video: video(), track: track, name: "Heard", dominant: .right)
+        #expect(try library.sound(for: session) == nil)
+        let record = SoundRecord(kind: .metronome, setting: 80, runs: [PulseRun(clicks: [.init(time: 0.5, index: 0), .init(time: 1.25, index: 1)])])
+        try library.save(record, for: session)
+        #expect(try library.sound(for: session) == record && record.isCurrent)
     }
 
     @Test func libraryIsKeptOutOfBackups() throws {
