@@ -56,5 +56,5 @@ Secrets used: `TEAMID`, `GH_PAT`, `MATCH_PASSWORD`, `FASTLANE_KEY_ID`, `FASTLANE
 
 ## 4. Rubric research
 
-Conducting technique is done to version 1. What is still missing, including a graduate-level rubric, is listed in
+Conducting technique is at version 2, with graduate sources added. What is still missing is listed in
 `ASSESSMENT_RUBRIC.md`.

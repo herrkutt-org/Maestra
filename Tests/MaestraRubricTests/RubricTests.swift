@@ -84,6 +84,17 @@ import Testing
         #expect(assessment(all(.distinguished)).result.priorities.isEmpty)
     }
 
+    @Test func remembersWhichDescriptionsWereUsed() throws {
+        let current = assessment([.beat: .level(.proficient)])
+        #expect(!current.usesEarlierDescriptions)
+        let text = try #require(String(data: JSONEncoder().encode(current), encoding: .utf8))
+        let old = text.replacingOccurrences(of: "\"rubricVersion\":\(Rubric.version)", with: "\"rubricVersion\":1")
+        var opened = try JSONDecoder().decode(Assessment.self, from: Data(old.utf8))
+        #expect(opened.usesEarlierDescriptions && opened[.beat].answer == .level(.proficient))
+        opened.update(.face) { $0.answer = .notObserved }
+        #expect(opened.usesEarlierDescriptions)
+    }
+
     @Test func survivesSavingAndUnknownCategories() throws {
         var original = assessment([.beat: .level(.proficient), .face: .notObserved])
         original.update(.beat) { $0.note = "Bar 12"; $0.moments = [3.5, 20] }

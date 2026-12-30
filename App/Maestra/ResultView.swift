@@ -15,6 +15,10 @@ struct ResultView: View {
             VStack(alignment: .leading, spacing: 20) {
                 Text(session.name).font(.system(.title2, design: .serif).weight(.semibold))
                 OverallView(result: result).card()
+                if assessment.usesEarlierDescriptions {
+                    Text("Maestra's score descriptions have been refined since you began scoring this video. Your scores are unchanged, but compare them with newer ones carefully.")
+                        .font(.footnote).foregroundStyle(Theme.secondary)
+                }
                 if !result.strengths.isEmpty { strengths(result.strengths) }
                 if !result.priorities.isEmpty { priorities(result.priorities) }
                 categories(assessment, result)

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Score descriptions, version 2: refined using a master's conducting form, a master's-level diploma, a graduate syllabus,
+  graduate audition requirements and a band directors' self-evaluation form. Categories and weights are unchanged.
+- Results scored with the earlier descriptions say so.
+
 ## 0.7.0 (2026-12-30)
 
 - Added the metronome stage of the music and conducting comparison: the metronome's tempo beside the gesture's, whether the

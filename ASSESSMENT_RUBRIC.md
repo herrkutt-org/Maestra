@@ -1,6 +1,6 @@
 # Assessment rubrics
 
-> **Status: conducting technique, version 1, built into the app in 0.6 as a self-assessment.** The categories and weights are
+> **Status: conducting technique, version 2. Version 1 was built into the app in 0.6 as a self-assessment.** The categories and weights are
 > the product owner's. The score descriptions are Maestra's own wording, informed by the sources below. No source has reviewed
 > or endorsed them, and the app says so. They still need review by the conductor and ideally a conducting teacher.
 > The rehearsal rubric is still an unresearched draft.
@@ -66,12 +66,14 @@ are the middle of their band; 60 is a convention, because "below 70" has no natu
 
 | Category | Support |
 |---|---|
-| Beat clarity, dynamics and articulation, preparation, cueing and releases | Scored in both published rubrics read; covered by conducting texts |
-| Tempo, hand independence, eye contact | Scored in one published rubric; covered by conducting texts |
-| Expression, phrasing | Scored in one published rubric; interpretive. One study links expressive conducting to higher ratings of an ensemble |
-| Posture | Conducting texts, which disagree on details such as arm height |
-| Economy of motion | A few conducting texts only. The levels are Maestra's own |
-| Facial expression | Research links it to expressive conducting, but no rubric read scores it. The levels are Maestra's own |
+| Beat clarity, cueing | Scored in a master's form and in undergraduate rubrics; covered by conducting texts |
+| Hand independence, expression, phrasing | Scored in a master's form (as a coordinated left hand, expression, interpretation) and one undergraduate rubric. Independence is a graduate course goal |
+| Eye contact | Scored in a master's form together with face and cueing, and in one undergraduate rubric |
+| Dynamics and articulation, preparation, releases | Scored in both undergraduate rubrics; size, style, attacks and releases are graduate course goals. No graduate form read scores the breath alone |
+| Tempo | Scored in one undergraduate rubric; speed and rubato are graduate course goals |
+| Posture | Conducting texts, which disagree on details such as arm height. Indiana asks for it to be visible in graduate audition videos |
+| Facial expression | Scored in a master's form, but only together with eye contact and cueing. The levels are Maestra's own |
+| Economy of motion | A few conducting texts and Heidel's handout only. The levels are Maestra's own |
 
 One of the rubrics (Oral Roberts) describes its top three levels as meeting the standard in 90%, 80% and 70% of the piece for
 most criteria, which happens to match the bands in the brief.
@@ -89,12 +91,26 @@ most criteria, which happens to match the bands in the brief.
 7. Whitwell, J. L. (2006). *Conducting and Teaching: We Must Excel at Both*. Midwest Clinic handout.
 8. Fleming, K., and Rudy, H. *Incorporating Artistry in Beginning Conducting Courses*. University of Illinois handout.
 
+Added in version 2. The product owner supplied an AI-written research summary; each item below was then checked against the
+original document:
+
+9. Washington State University. *Master of Arts Degree Conducting Assessment* (2022). **Graduate.** Seven items, each scored 1
+   to 6, with no weights shown.
+10. ABRSM. *Music Directing Diplomas Qualification Specification* (from 2024), FRSM. **Equivalent in level to a master's.** Marks
+    overall direction, not separate techniques.
+11. University of Florida. *MUG 6105/7106 Graduate Conducting* syllabus (2023). **Graduate**, choral and orchestral. Course goals.
+12. Indiana University. *Wind Conducting* audition requirements (2027-28). **Graduate.** What must be visible, not how it is scored.
+13. Heidel, R. M. (2021). *Conducting/Rehearsal Self-Evaluation Form*. For band directors; level not stated.
+
+The summary also describes works by Green, Rudolf, Reynolds, Corporon, Haithcock, Seaman, Seddon and Silvey, among others.
+Those were **not** checked, so nothing in the app cites them. Haithcock's article and Silvey's 2013 study could not be opened.
+
 Links are in `Sources/MaestraRubric/Rubric.swift`.
 
 ### Limits of this research
 
-- **No graduate-level conducting rubric was found.** Both rubrics are undergraduate, so the app must not call this a
-  graduate-level standard yet.
+- **The descriptions are informed by graduate sources but are not a graduate standard.** One master's form was found, and it
+  gives a general 1 to 6 scale without describing each level per category. No source supports these twelve weights.
 - Green, Rudolf, Labuta, Hunsberger and Ernst, Phillips and others were read **through Hanna-Weir's dissertation**, not directly.
 - No usable material by Reynolds or Corporon was found beyond passing mentions.
 - Searches found no grading criteria from Eastman, Michigan, Northwestern, Indiana, North Texas, British Columbia or Toronto.
@@ -103,6 +119,8 @@ Links are in `Sources/MaestraRubric/Rubric.swift`.
 ## Still to do
 
 - Review the descriptions with the conductor, and ideally a conducting teacher.
-- Ask graduate wind conducting programs or the conductor's own teachers for a graduate rubric.
+- Ask wind conducting programs or the conductor's own teachers for a recital or jury form that describes each level.
+- Consider the main gap at graduate level: did the ensemble respond as intended? Both the master's form and the FRSM look for
+  it. It needs the sound of the players, so it belongs with the live ensemble stage.
 - Read Green, Rudolf and Hunsberger and Ernst directly.
 - Research the rehearsal rubric before building rehearsal analysis.

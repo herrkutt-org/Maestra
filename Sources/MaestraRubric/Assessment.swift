@@ -35,6 +35,8 @@ public struct Assessment: Codable, Equatable, Sendable {
         updated = date
     }
 
+    /// True when scoring began before the descriptions last changed.
+    public var usesEarlierDescriptions: Bool { rubricVersion < Rubric.version }
     public var isEmpty: Bool { entries.isEmpty }
     public var unanswered: [Competency] { Rubric.categories.filter { self[$0.id].answer == nil } }
     public var result: AssessmentResult { AssessmentResult(self) }
