@@ -15,11 +15,14 @@ public struct SoundRecord: Codable, Equatable, Sendable {
     /// The metronome setting, if the conductor gave one. Used only to check what was heard.
     public var setting: Double?
     public var runs: [PulseRun]
+    /// Beats of count-in already left out of `runs`. Missing in older records.
+    public private(set) var countIn: Int?
 
-    public init(kind: SoundKind, setting: Double?, runs: [PulseRun]) {
+    public init(kind: SoundKind, setting: Double?, runs: [PulseRun], countIn: Int = 0) {
         self.kind = kind
         self.setting = setting
-        self.runs = runs
+        self.runs = runs.skippingCountIn(countIn)
+        self.countIn = countIn > 0 ? countIn : nil
     }
 
     public var isCurrent: Bool { version == Self.currentVersion }

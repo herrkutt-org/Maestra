@@ -12,6 +12,7 @@ video ─▶ VideoTracker ─▶ [FrameSample] ─▶ TrajectoryBuilder ─▶ M
 | `Sources/MaestraMotion` | The engine. Uses only frameworks available on both iPhone and Mac. |
 | `Sources/MaestraRubric` | Scoring categories, score descriptions, exercises and the sums behind a result. No dependencies. |
 | `Sources/MaestraSound` | Finds a metronome in the sound and compares it with the gesture's beats. No dependencies. |
+| `Sources/MaestraCapture` | Checks the camera setup from single frames and writes the recording. No dependencies. |
 | `Sources/MaestraStore` | Saved sessions: one folder each, holding the original video, raw tracking and a description. Also makes and reads diagnostic files. Fields added to that format must be optional, so older files still open. |
 | `Sources/maestra-track` | Mac command-line tool around the engine. |
 | `Sources/SyntheticConductor` | Simulated conductor with known wrist positions. Tests only; every frame is labelled. |
@@ -104,3 +105,12 @@ false precision. Scores are stored per session with the rubric version.
 - Speed on the development Mac (M2) was about 100 frames per second on the 6-second 720p simulated clip, and 24 on a
   first run while tests were also running. An iPhone took
   about 15 seconds for a 39-second 30 fps clip. 60 fps has not been measured.
+
+## Recording in the app
+
+- Camera and microphone samples go through one queue to `MovieWriter`, rather than Apple's ready-made movie recorder, because
+  the same frames are needed for the setup checks and Apple's documentation did not settle whether both can run together.
+- The metronome is played by the app and heard by the microphone. Timing is always measured from what the microphone heard, so
+  delay in a Bluetooth speaker does not matter.
+- New recordings live in `RecordingBox` until they are saved as sessions. Nothing there is deleted automatically.
+- Stabilisation, mirroring and Center Stage are off: each would change the picture the measurements depend on.

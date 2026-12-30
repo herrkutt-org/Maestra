@@ -13,15 +13,21 @@ final class SessionStore: ObservableObject {
     @Published private(set) var unreadableScores: Set<UUID> = []
     @Published var problem: String?
     let library: SessionLibrary
+    /// Recorded in the app but not analysed yet.
+    @Published private(set) var recordings: [Recording] = []
+    let box: RecordingBox
 
     init() {
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         library = SessionLibrary(root: support.appendingPathComponent("Sessions", isDirectory: true))
+        box = RecordingBox(root: support.appendingPathComponent("Recordings", isDirectory: true))
         Self.clearTemporaryVideos()
         attempt {
             try library.prepare()
             sessions = try library.sessions()
         }
+        attempt { try box.prepare() }
+        refreshRecordings()
         for session in sessions {
             do { assessments[session.id] = try library.assessment(for: session) } catch { unreadableScores.insert(session.id) }
         }
@@ -29,7 +35,14 @@ final class SessionStore: ObservableObject {
 
     func session(_ id: UUID) -> Session? { sessions.first { $0.id == id } }
 
-    func insert(_ session: Session) { sessions.insert(session, at: 0) }
+    func insert(_ session: Session) { sessions.insert(session, at: sessions.firstIndex { $0.createdAt < session.createdAt } ?? sessions.count) }
+
+    func refreshRecordings() { recordings = (try? box.waiting()) ?? [] }
+
+    func remove(_ recording: Recording) {
+        attempt { try box.remove(recording) }
+        refreshRecordings()
+    }
 
     func rename(_ session: Session, to name: String) {
         attempt {

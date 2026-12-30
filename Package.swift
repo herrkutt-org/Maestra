@@ -5,6 +5,7 @@ let package = Package(
     name: "Maestra",
     platforms: [.iOS(.v17), .macOS(.v14)],
     products: [
+        .library(name: "MaestraCapture", targets: ["MaestraCapture"]),
         .library(name: "MaestraMotion", targets: ["MaestraMotion"]),
         .library(name: "MaestraRubric", targets: ["MaestraRubric"]),
         .library(name: "MaestraSound", targets: ["MaestraSound"]),
@@ -13,6 +14,8 @@ let package = Package(
     targets: [
         // The tracking engine. Shared, unchanged, with the future iPhone app.
         .target(name: "MaestraMotion"),
+        // Checks the camera setup and writes the recording.
+        .target(name: "MaestraCapture"),
         // Saved sessions on the device.
         .target(name: "MaestraStore", dependencies: ["MaestraMotion", "MaestraRubric", "MaestraSound"]),
         // Listens to a video's sound on the device and compares it with the gesture.
@@ -27,6 +30,7 @@ let package = Package(
         .target(name: "SyntheticConductor"),
         .executableTarget(name: "maestra-synth", dependencies: ["SyntheticConductor"]),
         .testTarget(name: "MaestraMotionTests", dependencies: ["MaestraMotion", "SyntheticConductor"]),
+        .testTarget(name: "MaestraCaptureTests", dependencies: ["MaestraCapture", "SyntheticConductor"]),
         .testTarget(name: "MaestraStoreTests", dependencies: ["MaestraStore", "MaestraMotion", "MaestraRubric", "MaestraSound"]),
         .testTarget(name: "MaestraSoundTests", dependencies: ["MaestraSound"]),
         .testTarget(name: "MaestraRubricTests", dependencies: ["MaestraRubric"]),

@@ -12,6 +12,7 @@ Each step should be tested by the conductor before the next begins. The last col
 | 0.5 | Saved sessions and review player | On the iPhone ✔ | v1.0, v1.1 |
 | 0.6 | Self-assessment scoring and practice exercises | The conductor completes one ☐ · Descriptions reviewed ☐ | v1.0 |
 | 0.7–0.8 | Metronome stage of the music and conducting comparison | Tempo on one real recording ✔ · Early and late ☐ | New |
+| 0.9 | Recording in the app, with a setup guide, framing checks and a metronome | A clip recorded in the app is analysed on the phone ☐ | v1.0 |
 
 ## To come, in order
 
@@ -20,7 +21,7 @@ Each step should be tested by the conductor before the next begins. The last col
 | 1 | **Music and conducting comparison:** the sound's beats and tempo beside the gesture's, in three stages: metronome (built, awaiting a real recording), recorded music, live ensemble. See `docs/MUSIC_COMPARISON.md` | Each stage passes on real recordings before the next starts | New |
 | 2 | **Automatic scores**, only for what the camera can measure | Beat and tempo have passed the metronome check; scores agree with the conductor's own | v1.2 |
 | 3 | **Progress:** trends, comparisons, side-by-side videos | To be defined | v2.0 |
-| 4 | **Recording in the app**, with a setup guide and framing checks | A clip recorded in the app is analysed on the phone | v1.0 |
+| 4 | **Hold the tempo:** the click drops out for a few bars, then returns | Shows whether the pulse was kept on a real recording | New |
 | 5 | **More tracking:** posture, baton tip, gesture size and smoothness | To be defined | v1.1, v1.2 |
 | 6 | **AI coaching** with timestamped critique and confidence ratings | The conductor judges the comments accurate; costs and consent agreed | v1.3 |
 | 7 | **Rehearsal analysis:** playing versus talking, pacing, transcription | Privacy review of recorded voices finished first | v1.4 |

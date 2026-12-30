@@ -10,6 +10,8 @@ struct HomeView: View {
     @AppStorage("dominantHand") private var dominant = Side.right
     @State private var selection: PhotosPickerItem?
     @State private var path: [UUID] = []
+    @State private var isRecording = false
+    @State private var unwanted: Recording?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -17,12 +19,17 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 24) {
                     header
                     switch importer.phase {
-                    case .ready: setup
+                    case .ready:
+                        setup
+                        waiting
                     case .working(let label, let progress): working(label, progress)
-                    case .failed(let message): failure(message)
+                    case .failed(let message):
+                        failure(message)
+                        waiting
                     }
                     if !store.sessions.isEmpty { sessions }
                     practice
+                    Text("Maestra \(Self.version)").font(.footnote).foregroundStyle(Theme.secondary).frame(maxWidth: .infinity)
                 }
                 .padding(20)
                 .frame(maxWidth: 700)
@@ -39,10 +46,44 @@ struct HomeView: View {
             importer.start(item, dominant: dominant, store: store) { path = [$0.id] }
             selection = nil
         }
+        .fullScreenCover(isPresented: $isRecording, onDismiss: store.refreshRecordings) {
+            RecordView(box: store.box) { analyse($0) }
+        }
+        .confirmationDialog("Delete this recording?", isPresented: Binding(get: { unwanted != nil }, set: { if !$0 { unwanted = nil } }), titleVisibility: .visible, presenting: unwanted) { recording in
+            Button("Delete recording", role: .destructive) { store.remove(recording) }
+        } message: { _ in
+            Text("This may be the only copy. It can't be undone.")
+        }
         .alert("Something went wrong", isPresented: Binding(get: { store.problem != nil }, set: { if !$0 { store.problem = nil } })) {
             Button("OK") {}
         } message: {
             Text(store.problem ?? "")
+        }
+    }
+
+    private static let version: String = {
+        let info = Bundle.main.infoDictionary
+        return "\(info?["CFBundleShortVersionString"] as? String ?? "") (\(info?["CFBundleVersion"] as? String ?? ""))"
+    }()
+
+    private func analyse(_ recording: Recording) {
+        importer.start(recording, store: store) { path = [$0.id] }
+    }
+
+    /// Recordings that were cancelled or interrupted before they were saved. Each may be the only copy.
+    @ViewBuilder private var waiting: some View {
+        ForEach(store.recordings) { recording in
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Recording not analysed yet").font(.headline)
+                Text(recording.createdAt.formatted(date: .abbreviated, time: .shortened)).foregroundStyle(Theme.secondary)
+                HStack(spacing: 24) {
+                    Button("Analyse") { analyse(recording) }
+                    ShareLink("Share", item: store.box.video(for: recording))
+                    Button("Delete", role: .destructive) { unwanted = recording }
+                }
+                .frame(minHeight: 44)
+            }
+            .card()
         }
     }
 
@@ -57,18 +98,22 @@ struct HomeView: View {
     private var setup: some View {
         VStack(alignment: .leading, spacing: 20) {
             Text("New session").font(.system(.title2, design: .serif))
-            Text("Choose a video of yourself conducting, filmed from the front with both hands in view.")
+            Text("Record yourself conducting, or choose a video filmed from the front with both hands in view.")
                 .foregroundStyle(Theme.secondary)
             Picker("Dominant hand", selection: $dominant) {
                 Text("Right-handed").tag(Side.right)
                 Text("Left-handed").tag(Side.left)
             }
             .pickerStyle(.segmented)
-            PhotosPicker(selection: $selection, matching: .videos) {
-                Text("Choose a video").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 8)
+            Button { isRecording = true } label: {
+                Text("Record").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 8)
             }
             .buttonStyle(.borderedProminent)
             .foregroundStyle(Theme.background)
+            PhotosPicker(selection: $selection, matching: .videos) {
+                Text("Choose a video").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 8)
+            }
+            .buttonStyle(.bordered)
             Label("Videos stay on this iPhone and are left out of backups.", systemImage: "lock")
                 .font(.footnote).foregroundStyle(Theme.secondary)
         }
@@ -85,7 +130,10 @@ struct HomeView: View {
                 ProgressView()
             }
             Text("Keep Maestra open until this finishes.").font(.footnote).foregroundStyle(Theme.secondary)
-            Button("Cancel") { importer.reset() }
+            Button("Cancel") {
+                importer.reset()
+                store.refreshRecordings()
+            }
         }
         .card()
     }
@@ -94,7 +142,7 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 16) {
             Text("That didn't work").font(.system(.title3, design: .serif))
             Text(message).foregroundStyle(Theme.secondary)
-            Button("Try another video") { importer.reset() }
+            Button("Back") { importer.reset() }
         }
         .card()
     }

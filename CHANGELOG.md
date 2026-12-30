@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.0 (2026-12-30)
+
+- Record inside Maestra, at 1080p and up to 60 frames a second, then go straight into the analysis.
+- A setup guide checks that the phone is sideways and still, the light, the distance, and that head, hands and hips are in
+  view. It advises but never blocks recording.
+- A metronome for recordings: off, one bar of count-in, or throughout. When it plays throughout, the comparison is done
+  automatically, without the count-in. A test shows whether the microphone hears the click.
+- A recording that is cancelled or interrupted waits on the home screen, because it may be the only copy.
+- The original video can be shared from a session. The version number is on the home screen.
+- Not yet tried on a real camera when this was written.
+
 ## 0.8.0 (2026-12-30)
 
 - When single beats can't be paired with the clicks, Maestra follows the shape of each whole bar instead, so sideways beats and

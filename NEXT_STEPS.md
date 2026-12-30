@@ -2,7 +2,10 @@
 
 ## Now
 
-1. **Test 0.6 on the iPhone:** score a session, mark a moment, leave part way and come back, then check the results.
+1. **Test recording (0.9) on the iPhone.** None of this can be tried without a real camera:
+   - the picture is upright and not mirrored, in both sideways positions and with both cameras
+   - the click test passes at 3 to 5 metres, and the metronome comparison appears by itself after recording
+   - closing the app or taking a call while recording leaves a usable recording on the home screen
 2. **Review the score descriptions** with the conductor: does each level match how a conducting teacher would describe it?
 3. **Confirm early and late (0.8) on a new recording.** Clip 2 in `docs/MUSIC_COMPARISON.md`, keeping early and late to a small,
    steady amount, well under half a beat. Then clip 1. Do not start the recorded-music stage until it passes.

@@ -1,4 +1,5 @@
 import AVFoundation
+import CoreMotion
 import SwiftUI
 import UIKit
 
@@ -10,6 +11,35 @@ enum Device {
     /// Lets the video be heard even when the ring switch is off, as video apps normally do.
     static func playSoundWhenSilenced() {
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
+    }
+
+    /// Plays the metronome from the speaker, or a connected one, while the phone's own microphone records.
+    static func prepareToRecord(withMicrophone: Bool) throws {
+        let audio = AVAudioSession.sharedInstance()
+        if withMicrophone {
+            try audio.setCategory(.playAndRecord, mode: .videoRecording, options: [.defaultToSpeaker, .allowBluetoothA2DP])
+        } else {
+            try audio.setCategory(.playback)
+        }
+        try audio.setActive(true)
+    }
+
+    static func finishedRecording() {
+        playSoundWhenSilenced()
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
+    static func openSettings() {
+        if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+    }
+
+    /// Lets a recording be saved even if the app is being closed.
+    static func finishInBackground(_ work: @escaping @MainActor () async -> Void) {
+        let id = UIApplication.shared.beginBackgroundTask(withName: "Saving recording")
+        Task {
+            await work()
+            if id != .invalid { UIApplication.shared.endBackgroundTask(id) }
+        }
     }
 }
 
@@ -40,4 +70,52 @@ struct PlayerSurface: UIViewRepresentable {
     func updateUIView(_ view: LayerView, context: Context) {
         view.player = player
     }
+}
+
+/// Shows what the camera sees.
+struct PreviewSurface: UIViewRepresentable {
+    let preview: AVCaptureVideoPreviewLayer
+
+    final class LayerView: UIView {
+        var preview: AVCaptureVideoPreviewLayer?
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            preview?.frame = bounds
+            CATransaction.commit()
+        }
+    }
+
+    func makeUIView(context: Context) -> LayerView {
+        let view = LayerView()
+        view.preview = preview
+        view.layer.addSublayer(preview)
+        return view
+    }
+
+    func updateUIView(_ view: LayerView, context: Context) {}
+}
+
+/// Whether the phone is on something solid. A hand is never this still.
+@MainActor
+final class Steadiness {
+    private let motion = CMMotionManager()
+    private var movedAt = Date.distantPast
+
+    func start() {
+        guard motion.isGyroAvailable, !motion.isGyroActive else { return }
+        motion.gyroUpdateInterval = 0.1
+        motion.startGyroUpdates(to: .main) { [weak self] data, _ in
+            guard let turn = data?.rotationRate else { return }
+            MainActor.assumeIsolated {
+                if (turn.x * turn.x + turn.y * turn.y + turn.z * turn.z).squareRoot() > 0.08 { self?.movedAt = Date() }
+            }
+        }
+    }
+
+    func stop() { motion.stopGyroUpdates() }
+
+    var isSteady: Bool { Date().timeIntervalSince(movedAt) > 1.5 }
 }

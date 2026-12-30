@@ -22,6 +22,10 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>Maestra records your conducting so it can follow your hands. The video stays on this iPhone.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Maestra records the sound with your video, so it can compare your gesture with the metronome or music. The sound stays on this iPhone.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

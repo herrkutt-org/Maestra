@@ -11,6 +11,8 @@ public struct Session: Codable, Identifiable, Equatable, Sendable {
     public let dominant: Side
     public let duration: Double
     let videoFile: String
+    /// Recorded in the app, so there may be no other copy. Missing in older sessions.
+    public var wasRecordedHere: Bool?
 }
 
 /// Saved sessions, one folder each: the original video, the raw tracking and a small description.
@@ -44,11 +46,12 @@ public struct SessionLibrary: Sendable {
     }
 
     /// Moves the video into the library. Nothing appears in the library unless every part was saved.
-    public func add(video: URL, track: MotionTrack, name: String, dominant: Side, date: Date = Date()) throws -> Session {
+    public func add(video: URL, track: MotionTrack, name: String, dominant: Side, wasRecordedHere: Bool = false, date: Date = Date()) throws -> Session {
         let files = FileManager.default
         let session = Session(id: UUID(), name: name, createdAt: date, dominant: dominant,
                               duration: track.frames.last?.time ?? 0,
-                              videoFile: "video.\(video.pathExtension.isEmpty ? "mov" : video.pathExtension)")
+                              videoFile: "video.\(video.pathExtension.isEmpty ? "mov" : video.pathExtension)",
+                              wasRecordedHere: wasRecordedHere ? true : nil)
         let draft = root.appendingPathComponent(Self.unfinished + session.id.uuidString)
         do {
             try files.createDirectory(at: draft, withIntermediateDirectories: true)

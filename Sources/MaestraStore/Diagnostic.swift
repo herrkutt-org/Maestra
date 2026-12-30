@@ -131,7 +131,7 @@ public struct Diagnostic: Codable, Sendable {
     /// The same detections put through the current version of the calculations. The sound is always compared if it was heard.
     public func recalculated() -> Results {
         Results(track: MotionTrack(width: trackWidth, height: trackHeight, frames: frames), dominant: dominant,
-                runs: onsets.map { ClickDetector().runs(from: $0) })
+                runs: onsets.map { ClickDetector().runs(from: $0).skippingCountIn(soundRecord?.countIn ?? 0) })
     }
 
     // MARK: The file

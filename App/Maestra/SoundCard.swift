@@ -113,7 +113,7 @@ struct SoundCard: View {
                     }
                 }
                 guard !Task.isCancelled else { return }
-                let record = SoundRecord(kind: .metronome, setting: given, runs: runs)
+                let record = SoundRecord(kind: .metronome, setting: given, runs: runs, countIn: store.sound(for: session)?.countIn ?? 0)
                 store.save(record, for: session)
                 await compare(record)
             } catch {

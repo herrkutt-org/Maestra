@@ -50,6 +50,7 @@ struct SessionView: View {
         .toolbar {
             Menu {
                 Button { newName = session.name; isRenaming = true } label: { Label("Rename", systemImage: "pencil") }
+                ShareLink(item: store.library.videoURL(for: session)) { Label("Share original video", systemImage: "square.and.arrow.up") }
                 Button(role: .destructive) { isDeleting = true } label: { Label("Delete", systemImage: "trash") }
             } label: {
                 Label("Session options", systemImage: "ellipsis.circle")
@@ -66,7 +67,9 @@ struct SessionView: View {
                 store.delete(session)
             }
         } message: {
-            Text("This removes Maestra's copy of the video and its results. It can't be undone. The original in Photos is not affected.")
+            Text(session.wasRecordedHere == true
+                 ? "This video was recorded in Maestra, so this may be the only copy. Deleting it can't be undone."
+                 : "This removes Maestra's copy of the video and its results. It can't be undone. The original in Photos is not affected.")
         }
         .task {
             guard analysis == nil else { return }
