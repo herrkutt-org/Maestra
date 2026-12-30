@@ -1,6 +1,8 @@
 # Next steps
 
-## 1. Try a real conducting video (decides everything else)
+## 1. Try a real conducting video
+
+First clip passed on 2026-12-30. Crossed hands, 60 fps and a music stand are still untested.
 
 Record 1–2 minutes of the conductor conducting **alone, with no students in shot**:
 
@@ -31,8 +33,8 @@ GitHub builds the app and sends it to TestFlight, following the NightStride setu
    recordings and student information out of it.
 2. The **Tests** workflow runs on every push and compiles the iPhone app.
 3. Done 2026-12-29: **1. Set up signing**. It registered `com.<team id>.maestra` and reused the existing certificate.
-4. **Next:** in App Store Connect, the owner creates the Maestra app record with that identifier. Apple has no automatic way to do it.
-5. Run **2. Build for TestFlight** (if GitHub reports that no runner was available, run it again), then invite the conductor as a tester.
+4. Done: in App Store Connect, the owner created the Maestra app record with that identifier. Apple has no automatic way to do it.
+5. Build 1 is on TestFlight. For later builds, run **2. Build for TestFlight** (if GitHub reports that no runner was available, run it again), then invite the conductor as a tester.
 
 Secrets used: `TEAMID`, `GH_PAT`, `MATCH_PASSWORD`, `FASTLANE_KEY_ID`, `FASTLANE_ISSUER_ID`, `FASTLANE_KEY`.
 

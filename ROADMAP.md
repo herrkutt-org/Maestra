@@ -4,7 +4,7 @@ Each version should be tested by the conductor before the next begins. Version c
 
 | Version | Focus | Done when |
 |---|---|---|
-| **v0.1 (built)** | Mac prototype tracing both wrists | Works on simulated video ✔ · Works on a real conducting video ☐ |
+| **v0.1 (built)** | Mac prototype tracing both wrists | Works on simulated video ✔ · Works on a real conducting video ✔ (one clip) |
 | v1.0 Foundation | iPhone app: navigation, setup guide, record/import, manual scoring, practice library | The conductor completes a self-assessment on her phone |
 | v1.1 Motion tracking | `MaestraMotion` in the app: overlays, slow motion, hand landmarks | A clip recorded on the phone is traced on the phone |
 | v1.2 Metrics | Beats, tempo, ictus consistency, hand independence | Measured tempo and beats agree with a metronome and hand-marked beats |

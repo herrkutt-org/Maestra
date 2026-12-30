@@ -54,7 +54,8 @@ is public because shared secrets do not reach private repositories on the free p
 
 ## Known limits
 
-- **Unproven on real people.** The accuracy figures come from a drawn figure on a plain background.
+- **Lightly tested on real people:** one clip, checked by eye. The measured accuracy figures come from a drawn figure.
+- Do not re-track an exported overlay video: the drawn dots hide the wrists and cause false jumps. Use the original.
 - Vision can differ between devices: on one identical clip, GitHub's virtual Macs missed 11 of 90 frames that the
   development Mac tracked. Check coverage on the actual iPhone.
 - 2D only: movement towards or away from the camera is mostly invisible.
@@ -62,4 +63,5 @@ is public because shared secrets do not reach private repositories on the free p
 - If hands cross or are hidden, left and right may swap. Sudden swaps are cut; slow ones may not be.
 - The largest person at the start is assumed to be the conductor. A student nearer the camera would be chosen instead.
 - Speed on the development Mac (M2) was about 100 frames per second on the 6-second 720p simulated clip, and 24 on a
-  first run while tests were also running. 1080p at 60 fps and iPhone speed have not been measured.
+  first run while tests were also running. An iPhone took
+  about 15 seconds for a 39-second 30 fps clip. 60 fps has not been measured.

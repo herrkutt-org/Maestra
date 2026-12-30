@@ -1,10 +1,11 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-30, TestFlight build 1)
 
 - Added the first iPhone screen: choose a video, trace both hands on the phone, watch and share the result.
 - Added GitHub workflows for tests, signing setup and TestFlight builds.
-- Builds for the iPhone simulator on GitHub; signing is set up. Not yet run on a phone.
+- First run on a real iPhone with a real conductor holding a baton (39 s, portrait, 30 fps): the app reported 100%
+  coverage for both hands in about 15 seconds. In 24 frames checked by eye, both traces were on the correct wrists.
 
 ## 0.1.0 (2026-12-29)
 
