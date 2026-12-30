@@ -141,7 +141,9 @@ final class RecordModel: ObservableObject {
             do {
                 try metronome.play(track, bars: nil)
                 camera.startListening()
-                try await Task.sleep(nanoseconds: UInt64((Double(ClickTrack.clicksToCheck) * 60 / Double(track.tempo) + 0.5) * 1e9))
+                let beat: Double = 60 / Double(track.tempo)
+                let wait: Double = Double(ClickTrack.clicksToCheck) * beat + 0.5
+                try await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
                 metronome.stop()
                 let heard = await camera.stopListening()
                 let isHeard = await Task.detached { track.isHeard(in: heard.samples, sampleRate: heard.rate) }.value
@@ -198,7 +200,9 @@ final class RecordModel: ObservableObject {
         if use != .off {
             do { try metronome.play(track, bars: use == .countIn ? 1 : nil) } catch { return end(because: error) }
         }
-        let begin = Date(), length = limit.map { Double($0) + (use == .off ? 0 : track.barLength) } ?? Self.longest
+        let begin = Date()
+        let countIn: Double = use == .off ? 0 : track.barLength
+        let length: Double = limit.map { Double($0) + countIn } ?? Self.longest
         work = Task {
             while !Task.isCancelled {
                 elapsed = Date().timeIntervalSince(begin)
