@@ -10,10 +10,11 @@ video ─▶ VideoTracker ─▶ [FrameSample] ─▶ TrajectoryBuilder ─▶ M
 | Part | Role |
 |---|---|
 | `Sources/MaestraMotion` | The engine. Uses only frameworks available on both iPhone and Mac. |
+| `Sources/MaestraStore` | Saved sessions: one folder each, holding the original video, raw tracking and a description. |
 | `Sources/maestra-track` | Mac command-line tool around the engine. |
 | `Sources/SyntheticConductor` | Simulated conductor with known wrist positions. Tests only; every frame is labelled. |
 | `Sources/maestra-synth` | Writes that simulated clip to a file. |
-| `App/` | SwiftUI iPhone app: choose a video, trace it, play the result. Uses `MaestraMotion` directly. |
+| `App/` | SwiftUI iPhone app: import, saved sessions and the review player. |
 | `fastlane/`, `.github/workflows/` | Signing, building and TestFlight upload on GitHub. |
 
 Planned: separate modules for scoring and AI coaching.
@@ -64,6 +65,13 @@ The cutoffs were chosen using one real clip.
 **13. Build on GitHub's standard `macos-26` Macs with Xcode 26.6.** The `xcode-27` Macs used at first were often
 unavailable: on 2026-12-30 one build failed three times in a row without starting. Apple raises the minimum Xcode for
 uploads from time to time, so this will need revisiting.
+
+**14. Sessions store raw tracking, not results.** Beats, tempo and hand independence are recalculated on opening, so old
+sessions benefit from later improvements. Plain files were chosen over SwiftData because each session is one video plus
+one block of tracking; revisit when progress charts need searching across sessions.
+
+**15. Sessions are excluded from backups.** This keeps recordings off iCloud, but they are lost if the phone is lost or the
+app is deleted.
 
 ## Known limits
 

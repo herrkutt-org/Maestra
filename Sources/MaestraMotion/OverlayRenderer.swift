@@ -4,11 +4,15 @@ import CoreImage
 import CoreText
 import Foundation
 
-public struct OverlayStyle: Sendable {
+public struct OverlayStyle: Equatable, Sendable {
     /// The conductor's dominant (usually baton) hand.
     public var dominant: Side = .right
     /// Seconds of motion shown behind each hand.
     public var trailDuration = 1.5
+    public var showsDominant = true
+    public var showsNonDominant = true
+    public var showsBeats = true
+    public var showsLegend = true
 
     // Overlay colours from the project brief: electric blue and purple.
     static let dominantColour = CGColor(srgbRed: 0.10, green: 0.62, blue: 1.0, alpha: 1)
@@ -65,14 +69,21 @@ public struct OverlayRenderer: Sendable {
             data: nil, width: Int(size.width), height: Int(size.height), bitsPerComponent: 8, bytesPerRow: 0,
             space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
         ) else { return nil }
-        let unit = min(size.width, size.height) / 1080
-        for side in [style.dominant.opposite, style.dominant] {
-            draw(track.trajectory(side), at: time, colour: colour(side), size: size, unit: unit, in: context)
-        }
-        drawBeats(at: time, size: size, unit: unit, in: context)
-        drawLegend(size: size, unit: unit, in: context)
+        draw(at: time, size: size, in: context)
         return context.makeImage()
     }
+
+    /// Draws one moment into a context whose origin is bottom-left. Used for exports and for live playback.
+    public func draw(at time: Double, size: CGSize, in context: CGContext) {
+        let unit = min(size.width, size.height) / 1080
+        for side in [style.dominant.opposite, style.dominant] where shows(side) {
+            draw(track.trajectory(side), at: time, colour: colour(side), size: size, unit: unit, in: context)
+        }
+        if style.showsBeats { drawBeats(at: time, size: size, unit: unit, in: context) }
+        if style.showsLegend { drawLegend(size: size, unit: unit, in: context) }
+    }
+
+    private func shows(_ side: Side) -> Bool { side == style.dominant ? style.showsDominant : style.showsNonDominant }
 
     private func colour(_ side: Side) -> CGColor {
         side == style.dominant ? OverlayStyle.dominantColour : OverlayStyle.nonDominantColour
@@ -82,7 +93,7 @@ public struct OverlayRenderer: Sendable {
         func place(_ p: TrajectoryPoint) -> CGPoint { CGPoint(x: p.x * size.width, y: (1 - p.y) * size.height) }
         context.setLineCap(.butt) // round caps overlap and look beaded when translucent
         for segment in hand.segments {
-            let visible = segment.filter { $0.time <= time + 0.001 && $0.time >= time - style.trailDuration }
+            let visible = Self.points(of: segment, from: time - style.trailDuration, through: time + 0.001)
             for (a, b) in zip(visible, visible.dropFirst()) {
                 let freshness = 1 - (time - b.time) / style.trailDuration
                 context.setStrokeColor(colour.copy(alpha: 0.15 + 0.85 * max(0, freshness))!)
@@ -120,11 +131,25 @@ public struct OverlayRenderer: Sendable {
         }
     }
 
+    /// Binary search: live playback calls this for every screen refresh, and long videos have many points.
+    private static func points(of segment: [TrajectoryPoint], from start: Double, through end: Double) -> ArraySlice<TrajectoryPoint> {
+        func firstIndex(where past: (Double) -> Bool) -> Int {
+            var low = 0, high = segment.count
+            while low < high {
+                let middle = (low + high) / 2
+                if past(segment[middle].time) { high = middle } else { low = middle + 1 }
+            }
+            return low
+        }
+        return segment[firstIndex { $0 >= start }..<firstIndex { $0 > end }]
+    }
+
     private func drawLegend(size: CGSize, unit: Double, in context: CGContext) {
-        var rows = [style.dominant, style.dominant.opposite].map { side in
+        var rows = [style.dominant, style.dominant.opposite].filter(shows).map { side in
             (colour(side), "\(side == style.dominant ? "Dominant" : "Non-dominant") hand (\(side.rawValue))")
         }
-        if !beats.isEmpty { rows.append((OverlayStyle.beatColour, "Beat (estimated)")) }
+        if style.showsBeats && !beats.isEmpty { rows.append((OverlayStyle.beatColour, "Beat (estimated)")) }
+        guard !rows.isEmpty else { return }
         let margin = 32 * unit, rowHeight = 42 * unit
         let panel = CGRect(x: margin, y: margin, width: 410 * unit, height: rowHeight * Double(rows.count) + 24 * unit)
         context.setFillColor(CGColor(srgbRed: 9 / 255, green: 19 / 255, blue: 38 / 255, alpha: 0.9))

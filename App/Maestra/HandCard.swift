@@ -13,7 +13,7 @@ extension HandRelationship.Kind {
     var colour: Color {
         switch self {
         case .mirroring: return Theme.mirroring
-        case .independent: return Theme.nonDominant
+        case .independent: return Theme.independent
         case .resting: return Theme.resting
         }
     }
@@ -100,10 +100,5 @@ struct HandCard: View {
 
     private func swatch(_ kind: HandRelationship.Kind) -> some View {
         RoundedRectangle(cornerRadius: 3).fill(kind.colour).frame(width: 12, height: 12).accessibilityHidden(true)
-    }
-
-    private func clock(_ seconds: Double) -> String {
-        let whole = Int(seconds.rounded())
-        return "\(whole / 60):" + (whole % 60 < 10 ? "0" : "") + "\(whole % 60)"
     }
 }

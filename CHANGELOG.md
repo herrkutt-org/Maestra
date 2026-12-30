@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.0 (2026-12-30)
+
+- Added saved sessions: each analysed video is kept on the phone with its results and can be reopened, renamed or deleted.
+  Sessions are left out of iCloud and computer backups.
+- Added a review player: quarter and half speed, frame by frame, previous and next beat, and a position slider.
+- Traces are now drawn live, so each hand and the beats can be switched on or off and the trail length changed. A traced
+  copy for sharing is made only when asked for.
+- "Independent" has its own colour instead of sharing purple with the non-dominant hand.
+- On the first real clip in 0.4 the phone showed 64 beats, 102 beats per minute, 15% mirroring, 18% independent and 66%
+  resting. The conductor agreed with the moments marked.
+
 ## 0.4.0 (2026-12-30)
 
 - Added hand independence: when the non-dominant hand mirrors, moves independently or rests, on a timeline that plays the

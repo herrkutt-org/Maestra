@@ -9,8 +9,9 @@ enum Theme {
     static let secondary = Color(red: 181 / 255, green: 199 / 255, blue: 227 / 255)
     static let dominant = Color(red: 0.10, green: 0.62, blue: 1.0)
     static let beat = Color(red: 1.0, green: 0.90, blue: 0.15)
-    // Checked with nonDominant for colour-blind separation on the card background.
-    static let mirroring = Color(red: 31 / 255, green: 168 / 255, blue: 143 / 255)
+    // Checked together for colour-blind separation on the card background.
+    static let mirroring = Color(red: 45 / 255, green: 176 / 255, blue: 186 / 255)
+    static let independent = Color(red: 201 / 255, green: 65 / 255, blue: 127 / 255)
     static let resting = Color(red: 91 / 255, green: 110 / 255, blue: 145 / 255)
     static let nonDominant = Color(red: 0.72, green: 0.36, blue: 1.0)
 }

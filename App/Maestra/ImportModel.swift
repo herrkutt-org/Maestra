@@ -1,11 +1,9 @@
 import CoreTransferable
 import Foundation
 import MaestraMotion
+import MaestraStore
 import PhotosUI
 import SwiftUI
-#if os(iOS)
-import UIKit
-#endif
 
 /// A video copied out of the photo library into the app's temporary folder.
 struct ImportedVideo: Transferable {
@@ -22,50 +20,37 @@ struct ImportedVideo: Transferable {
     }
 }
 
-struct TraceResult {
-    let video: URL
-    let style: OverlayStyle
-    let dominantCoverage: Double
-    let nonDominantCoverage: Double
-    let beats: BeatAnalysis
-    let hands: HandRelationship
-    let duration: Double
-}
-
+/// Imports a video, follows the hands and saves the result as a session.
 @MainActor
-final class TraceModel: ObservableObject {
+final class ImportModel: ObservableObject {
     enum Phase {
         case ready
         case working(String, progress: Double?)
-        case finished(TraceResult)
         case failed(String)
     }
 
     @Published private(set) var phase = Phase.ready
     private var task: Task<Void, Never>?
 
-    func start(_ item: PhotosPickerItem, dominant: Side) {
+    func start(_ item: PhotosPickerItem, dominant: Side, store: SessionStore, onSaved: @escaping (Session) -> Void) {
         task?.cancel()
-        clearResult()
         phase = .working("Opening video", progress: nil)
-        task = Task { await run(item, dominant: dominant) }
+        task = Task { await run(item, dominant: dominant, store: store, onSaved: onSaved) }
     }
 
     func reset() {
         task?.cancel()
-        clearResult()
         phase = .ready
     }
 
-    private func run(_ item: PhotosPickerItem, dominant: Side) async {
-        keepAwake(true)
-        defer { keepAwake(false) }
-        var output: URL?
+    private func run(_ item: PhotosPickerItem, dominant: Side, store: SessionStore, onSaved: (Session) -> Void) async {
+        Device.keepAwake(true)
+        defer { Device.keepAwake(false) }
         do {
             guard let source = try await item.loadTransferable(type: ImportedVideo.self)?.url else {
                 throw MotionError.unreadable("it could not be opened from Photos")
             }
-            defer { try? FileManager.default.removeItem(at: source) }
+            defer { try? FileManager.default.removeItem(at: source) } // already moved away if saving worked
             try Task.checkCancellation()
 
             phase = .working("Following your hands", progress: 0)
@@ -76,22 +61,16 @@ final class TraceModel: ObservableObject {
                 phase = .failed("No hands could be followed in this video. Check that the conductor's upper body is clearly visible.")
                 return
             }
-            phase = .working("Drawing the traces", progress: nil)
-            let style = OverlayStyle(dominant: dominant)
-            let beats = BeatDetector().analyse(track, hand: dominant)
-            let destination = FileManager.default.temporaryDirectory.appendingPathComponent("trace-\(UUID().uuidString).mp4")
-            output = destination
-            try await OverlayRenderer(track: track, style: style, beats: beats.beats).export(video: source, to: destination)
             try Task.checkCancellation()
-            phase = .finished(TraceResult(
-                video: destination, style: style,
-                dominantCoverage: track.trajectory(dominant).coverage,
-                nonDominantCoverage: track.trajectory(dominant.opposite).coverage,
-                beats: beats,
-                hands: HandComparator().analyse(track, dominant: dominant),
-                duration: track.frames.last?.time ?? 0))
+            phase = .working("Saving", progress: nil)
+            let library = store.library
+            let name = Date().formatted(date: .abbreviated, time: .shortened)
+            let session = try await Task.detached { try library.add(video: source, track: track, name: name, dominant: dominant) }.value
+            store.insert(session)
+            guard !Task.isCancelled else { return }
+            phase = .ready
+            onSaved(session)
         } catch {
-            if let output { try? FileManager.default.removeItem(at: output) }
             // A cancelled run must not overwrite whatever replaced it.
             if !Task.isCancelled { phase = .failed(error.localizedDescription) }
         }
@@ -100,15 +79,5 @@ final class TraceModel: ObservableObject {
     private func update(_ fraction: Double) {
         guard case .working(let label, let shown?) = phase, fraction - shown >= 0.01 else { return }
         phase = .working(label, progress: fraction)
-    }
-
-    private func clearResult() {
-        if case .finished(let result) = phase { try? FileManager.default.removeItem(at: result.video) }
-    }
-
-    private func keepAwake(_ on: Bool) {
-        #if os(iOS)
-        UIApplication.shared.isIdleTimerDisabled = on
-        #endif
     }
 }
