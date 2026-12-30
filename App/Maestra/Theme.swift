@@ -8,6 +8,7 @@ enum Theme {
     static let text = Color(red: 245 / 255, green: 247 / 255, blue: 250 / 255)
     static let secondary = Color(red: 181 / 255, green: 199 / 255, blue: 227 / 255)
     static let dominant = Color(red: 0.10, green: 0.62, blue: 1.0)
+    static let beat = Color(red: 1.0, green: 0.90, blue: 0.15)
     static let nonDominant = Color(red: 0.72, green: 0.36, blue: 1.0)
 }
 

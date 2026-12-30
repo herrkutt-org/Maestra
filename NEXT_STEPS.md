@@ -18,12 +18,14 @@ scripts/track.sh path/to/video.mov
 **Pass:** each hand tracked in at least 95% of frames, with no visible left/right swaps in plain 4/4. These are proposed
 targets. If it fails, compare hand-landmark detection and MediaPipe on the same clip.
 
-## 2. First real measurement: beats and tempo
+## 2. Prove the beat and tempo estimate
 
-1. Find the low turning points in the dominant wrist's path.
-2. Convert the intervals to tempo and steadiness.
-3. Check against the metronome and hand-marked beats on the real clip.
-4. Mark detected beats in yellow on the overlay.
+A first version is in 0.3. To check it:
+
+1. Record about 30 seconds of plain 4/4 with an audible metronome at a known tempo, landscape, 60 fps, closer to the camera.
+2. Compare Maestra's tempo with the metronome (proposed target: within 2%).
+3. Compare the yellow markers with beats marked by hand, counting missed and extra ones.
+4. Then separate real unsteadiness from the shape of the beat pattern, probably by comparing the same beat in each bar.
 
 ## 3. Get onto the conductor's iPhone
 

@@ -14,6 +14,9 @@ public struct OverlayStyle: Sendable {
     static let dominantColour = CGColor(srgbRed: 0.10, green: 0.62, blue: 1.0, alpha: 1)
     static let nonDominantColour = CGColor(srgbRed: 0.72, green: 0.36, blue: 1.0, alpha: 1)
 
+    // Ictus colour from the brief: yellow.
+    static let beatColour = CGColor(srgbRed: 1.0, green: 0.90, blue: 0.15, alpha: 1)
+
     public init(dominant: Side = .right, trailDuration: Double = 1.5) {
         self.dominant = dominant
         self.trailDuration = trailDuration
@@ -24,8 +27,10 @@ public struct OverlayStyle: Sendable {
 public struct OverlayRenderer: Sendable {
     let track: MotionTrack
     let style: OverlayStyle
+    let beats: [Beat]
 
-    public init(track: MotionTrack, style: OverlayStyle = .init()) {
+    public init(track: MotionTrack, style: OverlayStyle = .init(), beats: [Beat] = []) {
+        self.beats = beats
         self.track = track
         self.style = style
     }
@@ -64,6 +69,7 @@ public struct OverlayRenderer: Sendable {
         for side in [style.dominant.opposite, style.dominant] {
             draw(track.trajectory(side), at: time, colour: colour(side), size: size, unit: unit, in: context)
         }
+        drawBeats(at: time, size: size, unit: unit, in: context)
         drawLegend(size: size, unit: unit, in: context)
         return context.makeImage()
     }
@@ -98,19 +104,36 @@ public struct OverlayRenderer: Sendable {
         }
     }
 
-    private func drawLegend(size: CGSize, unit: Double, in context: CGContext) {
-        let rows = [style.dominant, style.dominant.opposite].map { side in
-            (side, "\(side == style.dominant ? "Dominant" : "Non-dominant") hand (\(side.rawValue))")
+    /// Each beat appears as it happens, large at first, then fades with the trail.
+    private func drawBeats(at time: Double, size: CGSize, unit: Double, in context: CGContext) {
+        for beat in beats where beat.time <= time && time - beat.time < style.trailDuration {
+            let age = time - beat.time
+            let r = (12 + 16 * max(0, 1 - age / 0.2)) * unit
+            let c = CGPoint(x: beat.x * size.width, y: (1 - beat.y) * size.height)
+            let dot = CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)
+            let alpha = 1 - 0.8 * age / style.trailDuration
+            context.setFillColor(OverlayStyle.beatColour.copy(alpha: alpha)!)
+            context.fillEllipse(in: dot)
+            context.setStrokeColor(CGColor(srgbRed: 0.04, green: 0.07, blue: 0.15, alpha: alpha))
+            context.setLineWidth(3 * unit)
+            context.strokeEllipse(in: dot)
         }
+    }
+
+    private func drawLegend(size: CGSize, unit: Double, in context: CGContext) {
+        var rows = [style.dominant, style.dominant.opposite].map { side in
+            (colour(side), "\(side == style.dominant ? "Dominant" : "Non-dominant") hand (\(side.rawValue))")
+        }
+        if !beats.isEmpty { rows.append((OverlayStyle.beatColour, "Beat (estimated)")) }
         let margin = 32 * unit, rowHeight = 42 * unit
-        let panel = CGRect(x: margin, y: margin, width: 410 * unit, height: rowHeight * 2 + 24 * unit)
+        let panel = CGRect(x: margin, y: margin, width: 410 * unit, height: rowHeight * Double(rows.count) + 24 * unit)
         context.setFillColor(CGColor(srgbRed: 9 / 255, green: 19 / 255, blue: 38 / 255, alpha: 0.9))
         context.addPath(CGPath(roundedRect: panel, cornerWidth: 16 * unit, cornerHeight: 16 * unit, transform: nil))
         context.fillPath()
         let font = CTFontCreateUIFontForLanguage(.system, 26 * unit, nil)!
         for (i, row) in rows.enumerated() {
             let y = panel.maxY - 12 * unit - rowHeight * (Double(i) + 0.5)
-            context.setFillColor(colour(row.0))
+            context.setFillColor(row.0)
             context.fillEllipse(in: CGRect(x: panel.minX + 20 * unit, y: y - 9 * unit, width: 18 * unit, height: 18 * unit))
             let text = NSAttributedString(string: row.1, attributes: [
                 NSAttributedString.Key(kCTFontAttributeName as String): font,

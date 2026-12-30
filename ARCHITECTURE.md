@@ -52,14 +52,20 @@ secrets, and the Mac lacks space for Xcode. The cost is a slower loop and no sim
 generated from `App/project.yml`. Workflows reuse the shared certificate and never renew or revoke it. The repository
 is public because shared secrets do not reach private repositories on the free plan; tests run on every push.
 
+**11. A beat is a low turning point of the dominant wrist.** The hand must fall and rise by at least 0.1 shoulder
+widths. Tempo is averaged over the clip, because the low point falls early or late depending on the beat of the bar. If
+fewer than 60% of gaps are within 20% of the typical gap, no tempo is shown.
+
 ## Known limits
 
 - **Lightly tested on real people:** one clip, checked by eye. The measured accuracy figures come from a drawn figure.
 - Do not re-track an exported overlay video: the drawn dots hide the wrists and cause false jumps. Use the original.
 - Vision can differ between devices: on one identical clip, GitHub's virtual Macs missed 11 of 90 frames that the
   development Mac tracked. Check coverage on the actual iPhone.
+- Beats are experimental: rebounds can be counted, smooth beats missed, and "variation" includes the shape of the beat
+  pattern as well as real unsteadiness. It must not be used as a score yet.
 - 2D only: movement towards or away from the camera is mostly invisible.
-- Wrists only: no fingers, baton or ictus detection yet.
+- Wrists only: no fingers or baton detection yet.
 - If hands cross or are hidden, left and right may swap. Sudden swaps are cut; slow ones may not be.
 - The largest person at the start is assumed to be the conductor. A student nearer the camera would be chosen instead.
 - Speed on the development Mac (M2) was about 100 frames per second on the 6-second 720p simulated clip, and 24 on a

@@ -65,16 +65,23 @@ do {
     encoder.outputFormatting = [.sortedKeys]
     try encoder.encode(track).write(to: dataOut)
 
+    let analysis = BeatDetector().analyse(track, hand: style.dominant)
     print("Drawing overlay")
     // Replaces only this tool's own previous output for the same video.
     try? FileManager.default.removeItem(at: videoOut)
-    try await OverlayRenderer(track: track, style: style).export(video: input, to: videoOut)
+    try await OverlayRenderer(track: track, style: style, beats: analysis.beats).export(video: input, to: videoOut)
 
     print(String(format: "\nFrames analysed: %d in %.1f s (%.0f per second)", track.frames.count, seconds, Double(track.frames.count) / seconds))
     for side in [style.dominant, style.dominant.opposite] {
         let hand = track.trajectory(side)
         print(String(format: "%@ hand: tracked in %.0f%% of frames, %d unbroken stretch(es)",
                      side.rawValue.capitalized, hand.coverage * 100, hand.segments.count))
+    }
+    print("Beats found: \(analysis.beats.count) (estimated)")
+    if let tempo = analysis.tempo, let variation = analysis.variation {
+        print(String(format: "Tempo: about %.0f beats per minute, typical variation %.0f%%", tempo, variation * 100))
+    } else {
+        print("Tempo: too few or too irregular beats to estimate")
     }
     print("Video: \(videoOut.path)\nData:  \(dataOut.path)")
 } catch {

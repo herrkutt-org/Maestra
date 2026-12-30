@@ -27,6 +27,7 @@ struct TraceResult {
     let style: OverlayStyle
     let dominantCoverage: Double
     let nonDominantCoverage: Double
+    let beats: BeatAnalysis
 }
 
 @MainActor
@@ -75,14 +76,16 @@ final class TraceModel: ObservableObject {
             }
             phase = .working("Drawing the traces", progress: nil)
             let style = OverlayStyle(dominant: dominant)
+            let beats = BeatDetector().analyse(track, hand: dominant)
             let destination = FileManager.default.temporaryDirectory.appendingPathComponent("trace-\(UUID().uuidString).mp4")
             output = destination
-            try await OverlayRenderer(track: track, style: style).export(video: source, to: destination)
+            try await OverlayRenderer(track: track, style: style, beats: beats.beats).export(video: source, to: destination)
             try Task.checkCancellation()
             phase = .finished(TraceResult(
                 video: destination, style: style,
                 dominantCoverage: track.trajectory(dominant).coverage,
-                nonDominantCoverage: track.trajectory(dominant.opposite).coverage))
+                nonDominantCoverage: track.trajectory(dominant.opposite).coverage,
+                beats: beats))
         } catch {
             if let output { try? FileManager.default.removeItem(at: output) }
             // A cancelled run must not overwrite whatever replaced it.

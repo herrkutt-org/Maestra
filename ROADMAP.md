@@ -8,6 +8,7 @@ Each version should be tested by the conductor before the next begins. Version c
 | v1.0 Foundation | iPhone app: navigation, setup guide, record/import, manual scoring, practice library | The conductor completes a self-assessment on her phone |
 | v1.1 Motion tracking | `MaestraMotion` in the app: overlays, slow motion, hand landmarks | A clip recorded on the phone is traced on the phone |
 | v1.2 Metrics | Beats, tempo, ictus consistency, hand independence | Measured tempo and beats agree with a metronome and hand-marked beats |
+| ↳ started in v0.3 | Beat markers and tempo estimate | Metronome check still to do |
 | v1.3 AI coach | Timestamped critique with confidence ratings | The conductor judges the comments accurate; costs and consent agreed |
 | v1.4 Rehearsal | Playing versus talking, pacing, transcription | Privacy review finished before any classroom use |
 | v1.5 Score | MusicXML import and comparison | To be defined |

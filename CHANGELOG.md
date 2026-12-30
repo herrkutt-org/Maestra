@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 (2026-12-30)
+
+- Added experimental beat and tempo estimates from the dominant hand, with yellow beat markers on the video.
+- The app shows tempo, beats found and typical variation, or says that no steady tempo was found.
+- Checks: simulated tempos of 60, 90 and 132 recovered within 2%. On one real clip, beat detection gave 101 beats per
+  minute and the repeat of the whole motion gave 100. Not yet compared with a metronome.
+
 ## 0.2.0 (2026-12-30, TestFlight build 1)
 
 - Added the first iPhone screen: choose a video, trace both hands on the phone, watch and share the result.

@@ -28,9 +28,7 @@ public struct TrajectoryBuilder {
     }
 
     public func build(_ side: Side, from frames: [FrameSample]) -> HandTrajectory {
-        let widths = frames.compactMap(\.shoulderWidth).sorted()
-        // The clip's median, so one bad shoulder reading cannot distort the limit.
-        let unit = widths.isEmpty ? height * 0.2 : widths[widths.count / 2]
+        let unit = MotionTrack.typicalShoulderWidth(frames, height: height)
 
         var segments: [[TrajectoryPoint]] = []
         var current: [TrajectoryPoint] = []

@@ -76,5 +76,13 @@ public struct MotionTrack: Codable, Sendable {
         right = builder.build(.right, from: frames)
     }
 
+    /// The clip's median shoulder width in pixels, so one bad reading cannot distort it.
+    public var shoulderWidth: Double { Self.typicalShoulderWidth(frames, height: height) }
+
+    static func typicalShoulderWidth(_ frames: [FrameSample], height: Double) -> Double {
+        let widths = frames.compactMap(\.shoulderWidth).sorted()
+        return widths.isEmpty ? height * 0.2 : widths[widths.count / 2]
+    }
+
     public func trajectory(_ side: Side) -> HandTrajectory { side == .left ? left : right }
 }
