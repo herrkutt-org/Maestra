@@ -61,6 +61,10 @@ travel is used instead of speed so slow, sustained gestures still count as movem
 one hand flipped left to right, are at least 0.6 similar (allowing a 0.1 s lead or lag). Everything else is independent.
 The cutoffs were chosen using one real clip.
 
+**13. Build on GitHub's standard `macos-26` Macs with Xcode 26.6.** The `xcode-27` Macs used at first were often
+unavailable: on 2026-12-30 one build failed three times in a row without starting. Apple raises the minimum Xcode for
+uploads from time to time, so this will need revisiting.
+
 ## Known limits
 
 - **Lightly tested on real people:** one clip, checked by eye. The measured accuracy figures come from a drawn figure.

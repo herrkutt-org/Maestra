@@ -12,12 +12,12 @@ env:
 jobs:
   signing:
     name: Set up signing
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - name: Select Xcode
-        run: sudo xcode-select --switch /Applications/Xcode_27.1.app/Contents/Developer
+        run: sudo xcode-select --switch /Applications/Xcode_26.6.app/Contents/Developer
       - name: Install fastlane
         run: bundle install
       # Apple rejects API logins if the runner's clock has drifted
