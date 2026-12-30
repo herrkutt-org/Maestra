@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
-    name: Engine tests and simulator build
+  engine:
+    name: Engine tests
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
@@ -25,9 +25,18 @@ jobs:
         run: sudo xcode-select --switch /Applications/Xcode_27.1.app/Contents/Developer
       - name: Engine tests
         run: swift test
+
+  app:
+    name: iPhone simulator build
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Select Xcode
+        run: sudo xcode-select --switch /Applications/Xcode_27.1.app/Contents/Developer
       - name: Install XcodeGen
         run: brew install xcodegen
-      - name: Build the app for the simulator
+      - name: Build the app
         working-directory: App
         run: |
           xcodegen generate
