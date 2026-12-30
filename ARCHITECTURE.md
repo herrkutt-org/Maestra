@@ -55,6 +55,8 @@ is public because shared secrets do not reach private repositories on the free p
 ## Known limits
 
 - **Unproven on real people.** The accuracy figures come from a drawn figure on a plain background.
+- Vision can differ between devices: on one identical clip, GitHub's virtual Macs missed 11 of 90 frames that the
+  development Mac tracked. Check coverage on the actual iPhone.
 - 2D only: movement towards or away from the camera is mostly invisible.
 - Wrists only: no fingers, baton or ictus detection yet.
 - If hands cross or are hidden, left and right may swap. Sudden swaps are cut; slow ones may not be.
