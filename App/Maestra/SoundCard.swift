@@ -4,7 +4,7 @@ import MaestraSound
 import MaestraStore
 import SwiftUI
 
-/// Compares the gesture with the sound in the video. Only a metronome is supported so far.
+/// Compares the gesture with the sound in the video. A live ensemble is not supported yet.
 struct SoundCard: View {
     let session: Session
     let video: URL
@@ -34,7 +34,7 @@ struct SoundCard: View {
                     Text("Comparing with your gesture").foregroundStyle(Theme.secondary)
                 }
             case .done(let record, let comparison):
-                SoundResult(record: record, comparison: comparison, gestureTempo: beats.tempo, onSelect: onSelect)
+                SoundResult(record: record, comparison: comparison, duration: session.duration, gestureTempo: beats.tempo, onSelect: onSelect)
                 Button("Listen again or change") { phase = .asking }.frame(minHeight: 44)
             case .failed(let message):
                 Text(message).foregroundStyle(Theme.secondary)
@@ -62,12 +62,21 @@ struct SoundCard: View {
                         .focused($isTyping)
                         .frame(minHeight: 44)
                 }
-                Button { listen() } label: { Text("Compare with metronome").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 6) }
+                Button { listen(.metronome) } label: { Text("Compare with metronome").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 6) }
                     .buttonStyle(.borderedProminent)
                     .foregroundStyle(Theme.background)
             }
             Divider()
-            later("Recorded music", "music.note", "Coming later.")
+            VStack(alignment: .leading, spacing: 8) {
+                Label("Recorded music", systemImage: "music.note")
+                Text("You follow the music. Works best with a clear beat, played through a speaker. Slow, lyrical or rubato passages are often too unclear, and Maestra will say so.")
+                    .font(.footnote).foregroundStyle(Theme.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button { listen(.recordedMusic) } label: { Text("Compare with music").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 6) }
+                    .buttonStyle(.borderedProminent)
+                    .foregroundStyle(Theme.background)
+            }
+            Divider()
             later("Live ensemble", "music.mic", "Coming later. Live recordings may pick up students' voices, so the sound will stay on this iPhone.")
             Label("The sound is analysed on this iPhone. It is never uploaded.", systemImage: "lock")
                 .font(.footnote).foregroundStyle(Theme.secondary)
@@ -95,25 +104,32 @@ struct SoundCard: View {
         phase = .comparing
         let gesture = beats.beats.map(\.time), track = track, dominant = session.dominant
         let comparison = await Task.detached(priority: .userInitiated) {
-            SoundComparison(runs: record.runs, gesture: gesture, path: track.gesturePath(dominant))
+            SoundComparison(runs: record.runs, gesture: gesture, path: track.gesturePath(dominant), kind: record.kind)
         }.value
         if !Task.isCancelled { phase = .done(record, comparison) }
     }
 
-    private func listen() {
+    private func listen(_ kind: SoundKind) {
         isTyping = false
         // Accepts a decimal comma. Anything outside a metronome's range is ignored.
         let given = Double(setting.replacingOccurrences(of: ",", with: ".")).flatMap { (20...400).contains($0) ? $0 : nil }
         phase = .listening(0)
         task = Task {
             do {
-                let runs = try await ClickDetector().detect(video) { @Sendable fraction in
+                let update: @Sendable (Double) -> Void = { fraction in
                     Task { @MainActor in
                         if case .listening(let shown) = phase, fraction - shown >= 0.02 { phase = .listening(fraction) }
                     }
                 }
+                let runs: [PulseRun]
+                if kind == .metronome {
+                    runs = try await ClickDetector().detect(video, progress: update)
+                } else {
+                    let strength = try await MusicBeatDetector().strength(of: video, progress: update)
+                    runs = await Task.detached(priority: .userInitiated) { MusicBeatDetector().runs(in: strength) }.value
+                }
                 guard !Task.isCancelled else { return }
-                let record = SoundRecord(kind: .metronome, setting: given, runs: runs, countIn: store.sound(for: session)?.countIn ?? 0)
+                let record = SoundRecord(kind: kind, setting: kind == .metronome ? given : nil, runs: runs, countIn: store.sound(for: session)?.countIn ?? 0)
                 store.save(record, for: session)
                 await compare(record)
             } catch {
@@ -146,12 +162,21 @@ private extension View {
 struct SoundResult: View {
     let record: SoundRecord
     let comparison: SoundComparison
+    let duration: Double
     let gestureTempo: Double?
     let onSelect: (Double) -> Void
 
+    private var isMusic: Bool { record.kind != .metronome }
+    private var beat: String { isMusic ? "beat of the music" : "click" }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            if record.runs.isEmpty {
+            if record.runs.isEmpty, isMusic {
+                Text("No clear beat found in the music").font(.headline)
+                Text("Maestra doesn't guess. This is normal for slow, lyrical, rubato or quiet music. If the beat is clear to you, try the music louder, or the speaker closer to the phone.")
+                    .foregroundStyle(Theme.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if record.runs.isEmpty {
                 Text("No clear metronome heard").font(.headline)
                 Text("Maestra only reports a pulse it can hear clearly for at least \(ClickDetector().minimumClicks) even clicks. Try the metronome louder, or closer to the phone.")
                     .foregroundStyle(Theme.secondary)
@@ -159,7 +184,7 @@ struct SoundResult: View {
                 tempos
                 if comparison.isUnclear {
                     Text("Too unclear to call early or late").font(.headline)
-                    Text("The beats Maestra found don't pair up reliably with the clicks. This happens when beats move mostly sideways, or when the gesture is around half a beat from the click, where early and late look the same.")
+                    Text("The beats Maestra found don't pair up reliably with the \(isMusic ? "music" : "clicks"). This happens when beats move mostly sideways, or when the gesture is around half a beat from the \(beat), where early and late look the same.")
                         .font(.subheadline).foregroundStyle(Theme.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else if let relation { Text(relation).font(.subheadline) }
@@ -171,7 +196,7 @@ struct SoundResult: View {
                 changes
                 heard
             }
-            Text("An observation, not a score. It has been tested on only one real recording so far. A small, steady gap is normal: video frames, the distance to the speaker and where you feel the beat all add to it. Differences under about \(comparison.usesBarPattern ? 100 : 50) milliseconds are not reported.")
+            Text("An observation, not a score. \(isMusic ? "This is new, and has not been tested on a real conducting video yet." : "It has been tested on only one real recording so far.") A small, steady gap is normal: video frames, the distance to the speaker and where you feel the beat all add to it. Differences under about \(comparison.usesBarPattern ? 100 : Int((comparison.smallestReported * 1000).rounded())) milliseconds are not reported.")
                 .font(.footnote).foregroundStyle(Theme.secondary)
         }
     }
@@ -180,11 +205,19 @@ struct SoundResult: View {
 
     private var tempos: some View {
         VStack(alignment: .leading, spacing: 8) {
-            row("Metronome heard", comparison.steadyTempo.map { bpm($0, digits: 1) } ?? comparison.tempoRange.map { "\(bpm($0.lowerBound)) to \(bpm($0.upperBound))" } ?? "–")
+            row(isMusic ? "Music" : "Metronome heard", comparison.steadyTempo.map { bpm($0, digits: 1) } ?? comparison.tempoRange.map { "\(bpm($0.lowerBound)) to \(bpm($0.upperBound))" } ?? "–")
             if let setting = record.setting { row("Metronome setting you gave", bpm(setting)) }
             row("Your gesture, estimated separately", gestureTempo.map { bpm($0) } ?? "No steady tempo")
+            if let recounted { Text(recounted).font(.footnote).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true) }
             if let check { Text(check).font(.footnote).foregroundStyle(Theme.secondary) }
         }
+    }
+
+    private var recounted: String? {
+        guard let count = comparison.recounted.first else { return nil }
+        let words = [2: "two", 3: "three", 4: "four"][abs(count)] ?? "\(abs(count))"
+        return (count > 0 ? "Maestra heard \(words) beats of music for each beat you conducted" : "Maestra heard one beat of music for every \(words) you conducted")
+            + (comparison.recounted.count > 1 ? " in places" : "") + ", and counted them your way. That is a difference in counting, not in tempo."
     }
 
     private var check: String? {
@@ -200,22 +233,22 @@ struct SoundResult: View {
     private var relation: String? {
         switch comparison.relation {
         case .same: return nil
-        case .clicksPerBeat(let count): return "You conducted one beat for every \(count) clicks. That is a difference in counting, not in tempo."
-        case .beatsPerClick(let count): return "You conducted \(count) beats for every click. That is a difference in counting, not in tempo."
-        case .unrelated: return "The beats found in your gesture don't line up with the clicks well enough to compare them."
+        case .clicksPerBeat(let count): return "You conducted one beat for every \(count) \(isMusic ? "beats of the music" : "clicks"). That is a difference in counting, not in tempo."
+        case .beatsPerClick(let count): return "You conducted \(count) beats for every \(beat). That is a difference in counting, not in tempo."
+        case .unrelated: return "The beats found in your gesture don't line up with the \(isMusic ? "music" : "clicks") well enough to compare them."
         }
     }
 
     @ViewBuilder private var gaps: some View {
         VStack(alignment: .leading, spacing: 8) {
             if comparison.usesBarPattern {
-                Text("Single beats were hard to separate here, so Maestra followed the shape of each whole bar. It shows how your timing changed against the click, not exactly where your beat sat.")
+                Text("Single beats were hard to separate here, so Maestra followed the shape of each whole bar. It shows how your timing changed against the \(isMusic ? "music" : "click"), not exactly where your beat sat.")
                     .foregroundStyle(Theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else if let usual = comparison.usualGap {
-                Text(abs(usual) < SoundComparison.smallestChange
-                     ? "Your gesture was usually together with the click, as closely as Maestra can tell."
-                     : "Your gesture usually came about \(milliseconds(usual)) \(usual < 0 ? "before" : "after") the click.")
+                Text(abs(usual) < comparison.smallestReported
+                     ? "Your gesture was usually together with the \(isMusic ? "music" : "click"), as closely as Maestra can tell."
+                     : "Your gesture usually came about \(milliseconds(usual)) \(usual < 0 ? "before" : "after") the \(beat).")
                     .fixedSize(horizontal: false, vertical: true)
             }
             if comparison.moments.isEmpty {
@@ -261,9 +294,12 @@ struct SoundResult: View {
     }
 
     private var heard: some View {
-        Text("Clear clicks heard: " + record.runs.map { "\(clock($0.start)) to \(clock($0.end))" }.joined(separator: ", ") + ". Nothing is reported for the rest.")
+        Text((isMusic ? "The beat was clear from " : "Clear clicks heard: ") + record.runs.map { "\(clock($0.start)) to \(clock($0.end))" }.joined(separator: ", ")
+             + "." + (isMusic && clearShare > 0.9 ? "" : " Nothing is reported for the rest\(isMusic ? ", where the beat was too unclear" : "")."))
             .font(.footnote).foregroundStyle(Theme.secondary)
     }
+
+    private var clearShare: Double { record.runs.reduce(0) { $0 + $1.end - $1.start } / max(duration, 1) }
 
     private func row(_ title: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline) { Text(title); Spacer(); Text(value).monospacedDigit() }.accessibilityElement(children: .combine)

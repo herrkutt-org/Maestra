@@ -30,6 +30,7 @@ struct SessionView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     Text(session.name).font(.system(.title, design: .serif).weight(.semibold))
+                    if session.needsCopy { CopyCard(session: session, video: store.library.videoURL(for: session)) }
                     if let analysis {
                         SessionContent(session: session, analysis: analysis, video: store.library.videoURL(for: session)) {
                             withAnimation { scroll.scrollTo(SessionContent.videoID, anchor: .top) }
@@ -67,9 +68,9 @@ struct SessionView: View {
                 store.delete(session)
             }
         } message: {
-            Text(session.wasRecordedHere == true
+            Text(session.needsCopy
                  ? "This video was recorded in Maestra, so this may be the only copy. Deleting it can't be undone."
-                 : "This removes Maestra's copy of the video and its results. It can't be undone. The original in Photos is not affected.")
+                 : "This removes Maestra's copy of the video and its results. It can't be undone. Copies in Photos or elsewhere are not affected.")
         }
         .task {
             guard analysis == nil else { return }

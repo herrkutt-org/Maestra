@@ -24,6 +24,8 @@
 	<false/>
 	<key>NSCameraUsageDescription</key>
 	<string>Maestra records your conducting so it can follow your hands. The video stays on this iPhone.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Maestra saves a copy of your recording to Photos when you ask it to. It can't see your other photos and videos.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Maestra records the sound with your video, so it can compare your gesture with the metronome or music. The sound stays on this iPhone.</string>
 	<key>LSRequiresIPhoneOS</key>

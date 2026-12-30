@@ -2,7 +2,7 @@
 
 > **Status: metronome stage built. Tempo passed its first real recording. Early and late were rebuilt in 0.8 after failing it, and
 > need a second recording to confirm.**
-> Recorded music and live ensemble are not built. Requested by the product owner on 2026-12-30.
+> Recorded music is built (0.10) but not yet tried on a real conducting video. Live ensemble is not built. Requested by the product owner on 2026-12-30.
 
 ## What it does
 
@@ -20,7 +20,7 @@
 | 2 | Recorded music | Conductor follows the music | How closely and how quickly the conductor follows. |
 | 3 | Live ensemble | Ensemble follows the conductor | How the ensemble responds. A delay is expected. |
 
-Build and test in this order. Do not start a stage until the one before works on real recordings.
+Build and test in this order. The owner chose to start recorded music before early and late were confirmed with the metronome.
 
 ## Rules for honest results
 
@@ -94,6 +94,36 @@ what was intended has not been confirmed.
 Limits: it averages over about three bars, so short slips are smoothed out and changes under 100 ms are not reported. It cannot say
 where in the shape the beat is felt. It does not time reactions to a tempo change. It is not used when the clicks mark half or
 double the conducted beat.
+
+## How the recorded-music stage works (0.10)
+
+1. `SoundEnvelope` also measures, about 100 times a second, how strongly new sounds start in low, middle and high pitches.
+2. `MusicBeatDetector` looks for the most convincing row of beats, from 40 to 208 a minute, whose spacing may drift or step. It
+   does this for all pitches together and for each of the three alone.
+3. A stretch counts as clear only if at least two of the three agree with the whole (0.9), beat lengths don't jump about (45 ms or
+   10%), 70% of beats have a clear new sound on them, and it lasts at least 16 beats.
+4. The result goes through the same `SoundComparison` as the metronome. If the music was heard two to four times faster or slower
+   than the gesture, it is recounted the conductor's way, taking the beats nearest the gesture. Changes under 80 ms are not
+   reported.
+
+**Synthetic band pieces**, played by macOS's sound bank with loose timing, room echo and noise. The settings were chosen on one set;
+these figures are from 128 pieces made afterwards:
+
+| Check | Result |
+|---|---|
+| 80 pieces with a beat (marches, pop, chorales, tempo steps, slowing down) | Beat clear for over 80% of the piece in 77 |
+| 48 without one (rubato, long chords, random notes) | 47 silent; one rubato piece called clear for 15% |
+| 240 simulated performances, together, 140 ms early or 140 ms late | 226 right, 14 unclear or partly missed, none wrong |
+| Reactions to a 20 to 25% tempo change, delayed by 0, 2 or 4 beats | 41 of 48 exact, 3 within two beats, 4 not reported |
+
+The reaction rule was refined on the same tempo-step pieces, so its figure is optimistic.
+
+**Real sound:** 19 songs were played through it for two minutes each. The tempos known beforehand came out right. Two theatre songs
+with free timing were left out entirely. Six short speech clips gave no beat.
+
+Limits: which beat of the music counts is a matter of taste, so half a beat early or late can look like together when music is
+recounted. A beat felt off the note is not known to Maestra. Small, quick reactions (a few tenths of a second in all) read as "within
+about a beat". None of this has met a phone microphone across a room with music and a real conductor.
 
 ## Privacy
 

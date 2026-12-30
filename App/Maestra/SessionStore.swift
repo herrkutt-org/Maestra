@@ -51,6 +51,13 @@ final class SessionStore: ObservableObject {
         }
     }
 
+    func markCopied(_ session: Session) {
+        attempt {
+            let copied = try library.markCopied(self.session(session.id) ?? session)
+            if let index = sessions.firstIndex(where: { $0.id == session.id }) { sessions[index] = copied }
+        }
+    }
+
     func delete(_ session: Session) {
         attempt {
             try library.delete(session)

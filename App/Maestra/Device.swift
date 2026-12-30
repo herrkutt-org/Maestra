@@ -1,5 +1,6 @@
 import AVFoundation
 import CoreMotion
+import Photos
 import SwiftUI
 import UIKit
 
@@ -27,6 +28,19 @@ enum Device {
     static func finishedRecording() {
         playSoundWhenSilenced()
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
+    /// Asks only for permission to add, so Maestra never sees what is in the library.
+    static func saveToPhotos(_ video: URL) async throws {
+        let answer = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
+        guard answer == .authorized || answer == .limited else { throw PhotosRefused() }
+        try await PHPhotoLibrary.shared().performChanges {
+            PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: video)
+        }
+    }
+
+    struct PhotosRefused: LocalizedError {
+        var errorDescription: String? { "Maestra isn't allowed to add to Photos. You can allow it in Settings, or share the video instead." }
     }
 
     static func openSettings() {

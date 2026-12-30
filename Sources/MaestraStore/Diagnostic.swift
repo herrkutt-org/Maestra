@@ -64,14 +64,14 @@ public struct Diagnostic: Codable, Sendable {
         public var resting: Double
         public var leftCoverage: Double
         public var rightCoverage: Double
-        /// Nil when the sound was not compared, or had nothing clear in it.
+        /// Nil when the sound was not compared, or had nothing clear in it. For music, its tempo.
         public var metronomeTempo: Double?
         public var usualGap: Double?
         public var gapIsUnclear: Bool?
         public var usesBarPattern: Bool?
         public var moments: [Moment]?
 
-        init(track: MotionTrack, dominant: Side, runs: [PulseRun]?) {
+        init(track: MotionTrack, dominant: Side, runs: [PulseRun]?, kind: SoundKind = .metronome) {
             let analysis = BeatDetector().analyse(track, hand: dominant)
             let hands = HandComparator().analyse(track, dominant: dominant)
             beats = analysis.beats.map(\.time)
@@ -83,7 +83,7 @@ public struct Diagnostic: Codable, Sendable {
             leftCoverage = track.left.coverage
             rightCoverage = track.right.coverage
             guard let runs else { return }
-            let sound = SoundComparison(runs: runs, gesture: beats, path: track.gesturePath(dominant))
+            let sound = SoundComparison(runs: runs, gesture: beats, path: track.gesturePath(dominant), kind: kind)
             metronomeTempo = sound.steadyTempo
             usualGap = sound.usualGap
             gapIsUnclear = sound.isUnclear
@@ -108,11 +108,13 @@ public struct Diagnostic: Codable, Sendable {
     public var soundRecord: SoundRecord?
     /// Times and strengths of sudden sounds, including ones too weak to be used. Nil if there was no sound to read.
     public var onsets: [ClickDetector.Onset]?
+    /// How strongly new sounds started, for finding the beat of music. Only when the sound was compared as music.
+    public var strength: MusicBeatDetector.Strength?
     public var soundProblem: String?
     public var assessment: Assessment?
 
     public init(app: App, video: Video, dominant: Side, track: MotionTrack, soundRecord: SoundRecord?, onsets: [ClickDetector.Onset]?,
-                soundProblem: String? = nil, note: String = "", assessment: Assessment? = nil, date: Date = Date()) {
+                strength: MusicBeatDetector.Strength? = nil, soundProblem: String? = nil, note: String = "", assessment: Assessment? = nil, date: Date = Date()) {
         exported = date
         self.app = app
         self.video = video
@@ -121,16 +123,26 @@ public struct Diagnostic: Codable, Sendable {
         trackWidth = track.width
         trackHeight = track.height
         frames = track.frames
-        results = Results(track: track, dominant: dominant, runs: soundRecord?.runs)
+        results = Results(track: track, dominant: dominant, runs: soundRecord?.runs, kind: soundRecord?.kind ?? .metronome)
         self.soundRecord = soundRecord
         self.onsets = onsets
+        self.strength = strength.map { full in
+            // Two decimals keep the file small.
+            var short = full
+            short.bands = full.bands.map { $0.map { ($0 * 100).rounded() / 100 } }
+            return short
+        }
         self.soundProblem = soundProblem
         self.assessment = assessment
     }
 
     /// The same detections put through the current version of the calculations. The sound is always compared if it was heard.
     public func recalculated() -> Results {
-        Results(track: MotionTrack(width: trackWidth, height: trackHeight, frames: frames), dominant: dominant,
+        let track = MotionTrack(width: trackWidth, height: trackHeight, frames: frames)
+        if let strength, let kind = soundRecord?.kind, kind != .metronome {
+            return Results(track: track, dominant: dominant, runs: MusicBeatDetector().runs(in: strength), kind: kind)
+        }
+        return Results(track: track, dominant: dominant,
                 runs: onsets.map { ClickDetector().runs(from: $0).skippingCountIn(soundRecord?.countIn ?? 0) })
     }
 

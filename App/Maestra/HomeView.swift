@@ -52,7 +52,7 @@ struct HomeView: View {
         .confirmationDialog("Delete this recording?", isPresented: Binding(get: { unwanted != nil }, set: { if !$0 { unwanted = nil } }), titleVisibility: .visible, presenting: unwanted) { recording in
             Button("Delete recording", role: .destructive) { store.remove(recording) }
         } message: { _ in
-            Text("This may be the only copy. It can't be undone.")
+            Text("This may be the only copy. To keep it, share it first. Deleting can't be undone.")
         }
         .alert("Something went wrong", isPresented: Binding(get: { store.problem != nil }, set: { if !$0 { store.problem = nil } })) {
             Button("OK") {}
@@ -76,6 +76,7 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Recording not analysed yet").font(.headline)
                 Text(recording.createdAt.formatted(date: .abbreviated, time: .shortened)).foregroundStyle(Theme.secondary)
+                Text("This video is only in Maestra until you share or save it.").font(.footnote).foregroundStyle(Theme.secondary)
                 HStack(spacing: 24) {
                     Button("Analyse") { analyse(recording) }
                     ShareLink("Share", item: store.box.video(for: recording))
@@ -182,6 +183,9 @@ private struct SessionRow: View {
                 Text(session.name).font(.headline).lineLimit(2)
                 Text("\(session.createdAt.formatted(date: .abbreviated, time: .omitted)) · \(clock(session.duration)) · \(Int64(bytes).formatted(.byteCount(style: .file)))")
                     .font(.footnote).foregroundStyle(Theme.secondary)
+                if session.needsCopy {
+                    Label("Only in Maestra. Open to save a copy", systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(Theme.gold)
+                }
                 if let overall = result?.overall, let level = result?.overallLevel {
                     LevelLabel(level: level, text: "Self-assessment \(overall)% · \(level.title)").font(.footnote)
                 }

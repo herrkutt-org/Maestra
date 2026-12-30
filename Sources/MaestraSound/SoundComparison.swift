@@ -54,10 +54,17 @@ public struct SoundComparison: Sendable {
     /// Sounds per minute over the whole video, or nil if the tempo changed.
     public var steadyTempo: Double?
     public var tempoRange: ClosedRange<Double>?
+    /// How music was counted to match the gesture: 2 when two beats were heard for each conducted one, -2 for the reverse.
+    /// Empty when it was counted as heard. Which beat of music counts is a matter of taste, so this is not a disagreement.
+    public var recounted: [Int] = []
+    /// Gap changes smaller than this are not reported for this kind of sound.
+    public private(set) var smallestReported = Self.smallestChange
 
     /// Gap changes smaller than this are not reported. Video frames, the wrist's low point and the distance the sound
     /// travels each add uncertainty of this order.
     public static let smallestChange = 0.05
+    /// The beat of music is less exact than a click: players are never quite together.
+    static let smallestMusicChange = 0.08
 
     /// Past about a third of a beat, "very early" for one click and "very late" for the one before look the same.
     static let clearShare = 0.35
@@ -66,20 +73,28 @@ public struct SoundComparison: Sendable {
 
     /// - Parameter path: The dominant hand's path, used when single beats cannot be paired. Slow for long videos, so call
     ///   this away from the main thread.
-    public init(runs separate: [PulseRun], gesture: [Double], path: [GesturePoint] = []) {
+    public init(runs heard: [PulseRun], gesture: [Double], path: [GesturePoint] = [], kind: SoundKind = .metronome) {
+        var separate = heard
+        let isMusic = kind != .metronome
+        if isMusic {
+            smallestReported = Self.smallestMusicChange
+            let counted = heard.map { Self.counted($0, like: gesture) }
+            separate = counted.map(\.run)
+            recounted = Set(counted.map(\.by)).subtracting([1]).sorted()
+        }
         let runs = Self.joined(separate)
         let pulses = runs.map(Pulse.init)
         let all = pulses.flatMap(\.periods).sorted()
         guard !all.isEmpty else { return }
         let slow = all[all.count * 95 / 100], fast = all[all.count * 5 / 100]
         tempoRange = (60 / slow)...(60 / fast)
-        if slow / fast < 1.03 {
+        if slow / fast < (isMusic ? 1.08 : 1.03) {
             // Leaves out the odd long or short beat, such as a metronome being restarted.
             let typical = ClickDetector.median(all[...])
             let even = all.filter { abs($0 / typical - 1) < 0.1 }
             steadyTempo = 60 * Double(even.count) / even.reduce(0, +)
         }
-        let found = pulses.map { $0.changes() }
+        let found = pulses.map { isMusic ? $0.changes(of: 0.08, isSmoothed: true) : $0.changes(of: 0.04) }
         changes = found.flatMap { $0.map(\.change) }
 
         relation = Self.relation(pulses, gesture)
@@ -97,7 +112,7 @@ public struct SoundComparison: Sendable {
 
         let smooth = matches.map(Self.smoothed)
         let scatter = ClickDetector.median(zip(matches, smooth).flatMap { m, s in zip(m, s).compactMap { a, b in b.map { abs(a.gap - $0) } } }[...])
-        let limit = max(Self.smallestChange, 2 * scatter)
+        let limit = max(smallestReported, 2 * scatter)
 
         var settled: [TempoChange] = []
         for (n, pulse) in pulses.enumerated() {
@@ -110,7 +125,9 @@ public struct SoundComparison: Sendable {
                     let next = after[i..<min(i + 4, after.count)]
                     // One stray beat in four is allowed, but not the first.
                     let near = next.filter { abs($0.gap - usual) < limit * 1.5 }.count
-                    return next.count == 4 && near >= 3 && abs(after[i].gap - usual) < limit * 1.5
+                    // The wider limit for music could otherwise hide the few beats of a quick catch-up.
+                    let isTogether = !isMusic || next.allSatisfy { abs($0.gap - usual) < limit * 2 }
+                    return next.count == 4 && isTogether && near >= 3 && abs(after[i].gap - usual) < limit * 1.5
                         && abs(ClickDetector.median(next.map { $0.gap - usual }[...])) < limit
                 }
                 change.beatsToSettle = first.map { max(0, after[$0].index - item.start - 1) }
@@ -281,12 +298,13 @@ public struct SoundComparison: Sendable {
             return high > low ? (times[high] - times[low]) / Double(high - low) : nil
         }
 
-        /// Lasting changes of 4% or more, whether sudden or gradual.
-        func changes() -> [(start: Int, change: TempoChange)] {
+        /// Lasting changes of at least the given share, whether sudden or gradual.
+        /// Smoothed beats start to move before the change itself, so there the halfway point is used.
+        func changes(of least: Double, isSmoothed: Bool = false) -> [(start: Int, change: TempoChange)] {
             guard periods.count >= 8 else { return [] }
             // The middle value, so that one long or short beat is not mistaken for a new tempo.
             func typical(_ range: Range<Int>) -> Double { ClickDetector.median(periods[range].sorted()[...]) }
-            let changing = (4...(periods.count - 4)).filter { abs(typical(($0 - 4)..<$0) / typical($0..<($0 + 4)) - 1) >= 0.04 }
+            let changing = (4...(periods.count - 4)).filter { abs(typical(($0 - 4)..<$0) / typical($0..<($0 + 4)) - 1) >= least }
             var groups: [ClosedRange<Int>] = []
             for i in changing {
                 if let last = groups.last, i - last.upperBound <= 2 { groups[groups.count - 1] = last.lowerBound...i } else { groups.append(i...i) }
@@ -294,11 +312,44 @@ public struct SoundComparison: Sendable {
             return groups.compactMap { group in
                 let before = typical(max(0, group.lowerBound - 4)..<group.lowerBound)
                 let after = typical(group.upperBound..<min(periods.count, group.upperBound + 4))
-                guard abs(before / after - 1) >= 0.04 else { return nil }
-                let start = (max(0, group.lowerBound - 1)..<periods.count).first { abs(periods[$0] / before - 1) > 0.02 } ?? group.lowerBound
+                guard abs(before / after - 1) >= least else { return nil }
+                let moved = isSmoothed ? abs(after / before - 1) / 2 : 0.02
+                let start = (max(0, group.lowerBound - 1)..<periods.count).first { abs(periods[$0] / before - 1) > moved } ?? group.lowerBound
                 return (start, TempoChange(time: times[start], from: 60 / before, to: 60 / after, beatsToSettle: nil))
             }
         }
+    }
+
+    // MARK: Counting music like the conductor
+
+    /// The same music counted in the conductor's beats, when they feel it twice, three or four times as slow or fast.
+    /// Among the possible beats, takes those nearest the gesture; early or late by half a beat can't be told from this.
+    static func counted(_ run: PulseRun, like gesture: [Double]) -> (run: PulseRun, by: Int) {
+        let pulse = Pulse(run), inside = gesture.filter { $0 >= run.start && $0 <= run.end }
+        let ratios = zip(inside, inside.dropFirst()).compactMap { a, b -> Double? in
+            pulse.times.lastIndex { $0 <= a }.flatMap(pulse.period).map { (b - a) / $0 }
+        }
+        guard ratios.count >= 6 else { return (run, 1) }
+        let typical = ClickDetector.median(ratios.sorted()[...])
+        for count in 2...4 {
+            if abs(typical / Double(count) - 1) < 0.12 {
+                func distance(_ side: Int) -> Double {
+                    let kept = stride(from: side, to: pulse.times.count, by: count).map { pulse.times[$0] }
+                    let gaps = kept.compactMap { time in inside.map { abs($0 - time) }.min() }.sorted()
+                    return gaps.isEmpty ? .infinity : ClickDetector.median(gaps[...])
+                }
+                let side = (0..<count).min { distance($0) < distance($1) }!
+                let kept = stride(from: side, to: pulse.times.count, by: count).enumerated().map { PulseRun.Click(time: pulse.times[$1], index: $0) }
+                return (PulseRun(clicks: kept), count)
+            }
+            if abs(typical * Double(count) - 1) < 0.12 {
+                var times: [Double] = []
+                for (a, b) in zip(pulse.times, pulse.times.dropFirst()) { for k in 0..<count { times.append(a + (b - a) * Double(k) / Double(count)) } }
+                times.append(run.end)
+                return (PulseRun(clicks: times.enumerated().map { .init(time: $1, index: $0) }), -count)
+            }
+        }
+        return (run, 1)
     }
 
     // MARK: Matching the gesture

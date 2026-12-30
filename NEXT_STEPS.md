@@ -8,8 +8,13 @@
    - closing the app or taking a call while recording leaves a usable recording on the home screen
 2. **Review the score descriptions** with the conductor: does each level match how a conducting teacher would describe it?
 3. **Confirm early and late (0.8) on a new recording.** Clip 2 in `docs/MUSIC_COMPARISON.md`, keeping early and late to a small,
-   steady amount, well under half a beat. Then clip 1. Do not start the recorded-music stage until it passes.
-4. **Use diagnostic files:** the conductor exports one from a session, then run
+   steady amount, well under half a beat. Then clip 1.
+4. **Try recorded music (0.10)** on clips 5 to 7: a march, an obvious tempo change, and something slow or rubato. Tap the beat of
+   the music by hand and compare. The owner chose to build this before step 3 was confirmed. Do not start the live ensemble
+   stage until both pass.
+5. **Check saving to Photos (0.10)** on the iPhone: the reminder appears on a new recording, saving asks permission once, and the
+   reminder then disappears.
+6. **Use diagnostic files:** the conductor exports one from a session, then run
    `scripts/diagnose.sh "path/to/file.maestra.json"`. Never commit these files.
 
 The full order is in `ROADMAP.md`.

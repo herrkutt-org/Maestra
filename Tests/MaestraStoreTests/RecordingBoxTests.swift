@@ -33,6 +33,11 @@ import Testing
         try box.remove(recording)
         #expect(FileManager.default.fileExists(atPath: library.videoURL(for: session).path))
         #expect(try library.sessions().first?.wasRecordedHere == true)
+        // The reminder to save a copy stays until there is one, also after the session is renamed.
+        let saved = try #require(try library.sessions().first)
+        #expect(saved.needsCopy)
+        _ = try library.rename(try library.markCopied(saved), to: "B")
+        #expect(try library.sessions().first?.needsCopy == false && library.sessions().first?.name == "B")
     }
 
     @Test func aRecordingThatNeverStartedIsNotListed() throws {

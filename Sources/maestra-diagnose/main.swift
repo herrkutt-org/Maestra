@@ -32,7 +32,7 @@ do {
     row("Mirroring, %", number(old.mirroring * 100), number(new.mirroring * 100))
     row("Independent, %", number(old.independent * 100), number(new.independent * 100))
     row("Resting, %", number(old.resting * 100), number(new.resting * 100))
-    row("Metronome heard", number(old.metronomeTempo), number(new.metronomeTempo))
+    row("Metronome or music heard", number(old.metronomeTempo), number(new.metronomeTempo))
     func gap(_ results: Diagnostic.Results) -> String { results.gapIsUnclear == true ? "unclear" : number(results.usualGap.map { $0 * 1000 }, 0) }
     row("Usual gap, ms", gap(old), gap(new))
     row("Followed bar pattern", "\(old.usesBarPattern ?? false)", "\(new.usesBarPattern ?? false)")

@@ -13,6 +13,11 @@ public struct Session: Codable, Identifiable, Equatable, Sendable {
     let videoFile: String
     /// Recorded in the app, so there may be no other copy. Missing in older sessions.
     public var wasRecordedHere: Bool?
+    /// When a copy was saved to Photos, or the conductor said there was one.
+    public var copiedAt: Date?
+
+    /// Maestra may hold the only copy of this video.
+    public var needsCopy: Bool { wasRecordedHere == true && copiedAt == nil }
 }
 
 /// Saved sessions, one folder each: the original video, the raw tracking and a small description.
@@ -74,6 +79,14 @@ public struct SessionLibrary: Sendable {
         renamed.name = trimmed
         try JSONEncoder().encode(renamed).write(to: folder(session).appendingPathComponent(Self.description), options: .atomic)
         return renamed
+    }
+
+    /// Notes that the video now exists outside Maestra too.
+    public func markCopied(_ session: Session, date: Date = Date()) throws -> Session {
+        var copied = session
+        copied.copiedAt = date
+        try JSONEncoder().encode(copied).write(to: folder(session).appendingPathComponent(Self.description), options: .atomic)
+        return copied
     }
 
     public func delete(_ session: Session) throws {

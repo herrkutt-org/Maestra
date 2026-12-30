@@ -188,7 +188,7 @@ struct RecordView: View {
             Text("Metronome").font(.headline)
             Picker("Metronome", selection: $use) { ForEach(ClickUse.allCases) { Text($0.title).tag($0) } }.pickerStyle(.segmented)
             if use == .off {
-                Text("Choose Off for recorded music or a live band, so the click doesn't get in the way.")
+                Text("Choose Off for recorded music or a live band, so the click doesn't get in the way. Play music from another device or speaker.")
                     .font(.footnote).foregroundStyle(Theme.secondary)
             } else {
                 Stepper(value: $tempo, in: ClickTrack.tempos) { Text("Tempo \(tempo)").monospacedDigit() }
@@ -236,6 +236,9 @@ struct RecordView: View {
                 Text("5 minutes").tag(300)
                 Text("When I stop it").tag(0)
             }
+            Label("Recordings stay in Maestra only. Save the ones you want to keep to Photos, or share them, after recording.", systemImage: "square.and.arrow.down")
+                .font(.footnote)
+                .fixedSize(horizontal: false, vertical: true)
             Text("The front camera lets you see yourself and the advice from where you stand.")
                 .font(.footnote).foregroundStyle(Theme.secondary)
         }

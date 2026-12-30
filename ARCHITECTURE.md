@@ -87,6 +87,14 @@ costs. The analysis will be a separate module, so the hand-tracking engine does 
 **18. Scores are levels, not percentages.** The conductor chooses a described level and the app does the sums. This avoids
 false precision. Scores are stored per session with the rubric version.
 
+**19. The beat of music is found without machine learning.** `MusicBeatDetector` finds the most convincing row of beats four
+times: from all pitches, and from low, middle and high pitches alone. It reports a stretch only where those agree, the beats are
+even, and there is usually a new sound on them. This needs no model, no licence and no network. A trained model would probably
+cope with more music; consider one if real recordings show too many unclear stretches.
+
+**20. Maestra can add to Photos but not read it.** Recordings are excluded from backups (decision 15), so the app reminds the
+conductor to save a copy. Photos may upload its copy to iCloud, which the app says.
+
 ## Known limits
 
 - **Lightly tested on real people:** one clip, checked by eye. The measured accuracy figures come from a drawn figure.

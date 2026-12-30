@@ -27,7 +27,7 @@ struct DiagnosticCard: View {
                 .fixedSize(horizontal: false, vertical: true)
             DisclosureGroup("What's in the file") {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Included: wrist positions and shoulder width in each frame, Maestra's results, the times and strength of sudden sounds, your app, iPhone and iOS versions, the video's length, size and frame rate, and your note.")
+                    Text("Included: wrist positions and shoulder width in each frame, Maestra's results, the times and strength of sudden sounds, how strongly new sounds start 100 times a second if you compared with music, your app, iPhone and iOS versions, the video's length, size and frame rate, and your note.")
                     Text("Left out: the video, the sound itself, and your scores unless you include them below.")
                     Text("The file is named after this session, so rename the session first if its name is private.")
                 }
@@ -85,23 +85,24 @@ struct DiagnosticCard: View {
         task = Task {
             do {
                 let info = try await Diagnostic.Video.read(video)
-                var onsets: [ClickDetector.Onset]?, soundProblem: String?
+                var onsets: [ClickDetector.Onset]?, strength: MusicBeatDetector.Strength?, soundProblem: String?
                 do {
                     onsets = try await ClickDetector().onsets(of: video) { @Sendable fraction in
                         Task { @MainActor in
                             if case .working(let shown) = phase, fraction - shown >= 0.02 { phase = .working(fraction) }
                         }
                     }
+                    if record?.kind == .recordedMusic { strength = try await MusicBeatDetector().strength(of: video) }
                 } catch {
                     // A silent video is still worth reporting.
                     try Task.checkCancellation()
                     soundProblem = error.localizedDescription
                 }
-                let heard = onsets, trouble = soundProblem
+                let heard = onsets, music = strength, trouble = soundProblem
                 let url = try await Task.detached {
                     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
                     return try Diagnostic(app: .current, video: info, dominant: session.dominant, track: track, soundRecord: record,
-                                          onsets: heard, soundProblem: trouble, note: note, assessment: scores)
+                                          onsets: heard, strength: music, soundProblem: trouble, note: note, assessment: scores)
                         .write(to: folder, sessionName: session.name)
                 }.value
                 if Task.isCancelled { discard(folder) } else { phase = .ready(url) }

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.10.0 (2026-12-30)
+
+- Compare the gesture with **recorded music**: tempo beside tempo, where the gesture moved early or late, and how quickly it
+  followed a tempo change. Stretches without a clear beat are left out and named as such.
+- Music heard in half beats, or in twos, is counted the way it was conducted, and the app says so.
+- **Save a copy** reminder on every video recorded in Maestra, with Save to Photos, until there is one. The home screen marks
+  those sessions, and the recording screen says so beforehand. Asks only for permission to add to Photos.
+- Diagnostic files made after a music comparison include how strongly new sounds start, so the beat can be worked out again.
+- Hand tracking runs on a thread of its own, after tests hung on GitHub's smaller Macs.
+- Tested on synthetic pieces and ordinary songs only, not yet on a real conducting video with music.
+
 ## 0.9.0 (2026-12-30)
 
 - Record inside Maestra, at 1080p and up to 60 frames a second, then go straight into the analysis.

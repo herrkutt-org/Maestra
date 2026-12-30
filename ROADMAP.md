@@ -13,12 +13,13 @@ Each step should be tested by the conductor before the next begins. The last col
 | 0.6 | Self-assessment scoring and practice exercises | The conductor completes one ☐ · Descriptions reviewed ☐ | v1.0 |
 | 0.7–0.8 | Metronome stage of the music and conducting comparison | Tempo on one real recording ✔ · Early and late ☐ | New |
 | 0.9 | Recording in the app, with a setup guide, framing checks and a metronome | A clip recorded in the app is analysed on the phone ☐ | v1.0 |
+| 0.10 | Recorded-music stage of the comparison, and a reminder to save recordings | Real clips with music ☐ | New |
 
 ## To come, in order
 
 | # | Feature | Done when | Brief |
 |---|---|---|---|
-| 1 | **Music and conducting comparison:** the sound's beats and tempo beside the gesture's, in three stages: metronome (built, awaiting a real recording), recorded music, live ensemble. See `docs/MUSIC_COMPARISON.md` | Each stage passes on real recordings before the next starts | New |
+| 1 | **Music and conducting comparison:** the sound's beats and tempo beside the gesture's, in three stages: metronome and recorded music (built, awaiting real recordings), live ensemble. See `docs/MUSIC_COMPARISON.md` | Each stage passes on real recordings. The owner chose to start recorded music before early and late were confirmed | New |
 | 2 | **Automatic scores**, only for what the camera can measure | Beat and tempo have passed the metronome check; scores agree with the conductor's own | v1.2 |
 | 3 | **Progress:** trends, comparisons, side-by-side videos | To be defined | v2.0 |
 | 4 | **Hold the tempo:** the click drops out for a few bars, then returns | Shows whether the pulse was kept on a real recording | New |

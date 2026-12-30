@@ -52,6 +52,18 @@ import Testing
         #expect(!text.contains("Private name"))
     }
 
+    @Test func musicIsWorkedOutAgainFromTheFile() throws {
+        // A new sound every 0.75 s in every band.
+        let band = (0..<4000).map { Float($0 % 75 == 50 ? 5 : 0) }
+        let strength = MusicBeatDetector.Strength(start: 0, rate: 100, bands: [band, band, band])
+        let record = SoundRecord(kind: .recordedMusic, setting: nil, runs: MusicBeatDetector().runs(in: strength))
+        let file = Diagnostic(app: .init(version: "0.10", build: "1", device: "iPhone", system: "iOS"),
+                              video: .init(duration: 40, width: 1920, height: 1080, frameRate: 30, hasSound: true), dominant: .right, track: track,
+                              soundRecord: record, onsets: [], strength: strength, date: date)
+        #expect(try abs(#require(file.results.metronomeTempo) - 80) < 0.5)
+        #expect(file.recalculated() == file.results)
+    }
+
     @Test func opensFilesFromVersionsWithFewerResults() throws {
         let encoder = JSONEncoder()
         var file = try #require(JSONSerialization.jsonObject(with: encoder.encode(diagnostic())) as? [String: Any])

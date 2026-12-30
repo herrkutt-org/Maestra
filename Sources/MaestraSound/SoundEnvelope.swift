@@ -23,6 +23,9 @@ struct SoundEnvelope {
 
     /// How much new energy arrived at each step.
     private(set) var onsets: [Float] = []
+    /// The same for low, middle and high pitches separately, measured more slowly so that the soft attacks of wind
+    /// instruments show. Used for music.
+    private(set) var bands: [[Float]] = [[], [], []]
     /// Peak level in each millisecond, with low rumble removed. Used for exact timing.
     private(set) var level: [Float] = []
     private(set) var start = 0.0
@@ -95,6 +98,9 @@ struct SoundEnvelope {
         private var levelPeak: Float = 0
         private var previousSample: Float = 0
         private var previousSpectrum = [Float](repeating: 0, count: SoundEnvelope.window / 2)
+        /// The last few spectra, for the slower measure.
+        private var recent = [[Float]](repeating: [Float](repeating: 0, count: SoundEnvelope.window / 2), count: 4)
+        private var step = 0
         private let hann = vDSP.window(ofType: Float.self, usingSequence: .hanningDenormalized, count: SoundEnvelope.window, isHalfWindow: false)
         private let fft = vDSP.FFT(log2n: 9, radix: .radix2, ofType: DSPSplitComplex.self)!
         private let firstBin = Int(300 / (SoundEnvelope.sampleRate / Double(SoundEnvelope.window)))
@@ -138,13 +144,27 @@ struct SoundEnvelope {
                     vDSP.absolute(split, result: &spectrum)
                 }
             }
+            // Compressed, so a quiet click still counts beside a loud sound.
+            var scale = 100 / Float(half)
+            vDSP_vsmul(spectrum, 1, &scale, &spectrum, 1, vDSP_Length(half))
+            let levels = vForce.log1p(spectrum)
             var rise: Float = 0
-            for bin in firstBin..<half {
-                // Compressed, so a quiet click still counts beside a loud sound.
-                let level = log1p(spectrum[bin] * 100 / Float(half))
-                rise += max(0, level - previousSpectrum[bin])
-                previousSpectrum[bin] = level
+            for bin in firstBin..<half { rise += max(0, levels[bin] - previousSpectrum[bin]) }
+            previousSpectrum = levels
+
+            // Compared with the loudest neighbouring pitch, so vibrato does not count as a new note.
+            let earlier = recent[step % recent.count]
+            earlier.withUnsafeBufferPointer { old in
+                levels.withUnsafeBufferPointer { new in
+                    for (band, bins) in [1..<9, 9..<47, 47..<(half - 1)].enumerated() {
+                        var sum: Float = 0
+                        for bin in bins { sum += max(0, new[bin] - max(old[bin - 1], old[bin], old[bin + 1])) }
+                        envelope.bands[band].append(sum)
+                    }
+                }
             }
+            recent[step % recent.count] = levels
+            step += 1
             return rise
         }
     }
