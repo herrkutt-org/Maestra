@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0 (2026-12-30)
+
+- When single beats can't be paired with the clicks, Maestra follows the shape of each whole bar instead, so sideways beats and
+  large early or late gaps no longer confuse it. It reports changes from the usual timing, not the exact place of the beat.
+- It says when a stretch is about half a beat away, where early and late can't be told apart.
+- Movement without a repeating shape is still reported as unclear.
+- A metronome that is drowned out for a few beats is treated as one metronome, not two.
+
 ## 0.7.1 (2026-12-30)
 
 - Added a diagnostic file for each session: raw wrist tracking, results, sudden-sound times, technical details and a note. No

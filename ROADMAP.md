@@ -11,7 +11,7 @@ Each step should be tested by the conductor before the next begins. The last col
 | 0.4 | Hand independence | The conductor agreed with the moments marked ✔ | v1.2 |
 | 0.5 | Saved sessions and review player | On the iPhone ✔ | v1.0, v1.1 |
 | 0.6 | Self-assessment scoring and practice exercises | The conductor completes one ☐ · Descriptions reviewed ☐ | v1.0 |
-| 0.7 | Metronome stage of the music and conducting comparison | Tempo on one real recording ✔ · Early and late ☐ | New |
+| 0.7–0.8 | Metronome stage of the music and conducting comparison | Tempo on one real recording ✔ · Early and late ☐ | New |
 
 ## To come, in order
 

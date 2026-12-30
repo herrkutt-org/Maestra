@@ -111,7 +111,7 @@ private struct SessionContent: View {
                 review.play(from: time)
                 showVideo()
             }
-            SoundCard(session: session, video: video, beats: analysis.beats) { time in
+            SoundCard(session: session, video: video, track: analysis.track, beats: analysis.beats) { time in
                 review.play(from: time)
                 showVideo()
             }

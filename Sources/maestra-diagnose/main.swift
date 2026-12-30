@@ -35,6 +35,7 @@ do {
     row("Metronome heard", number(old.metronomeTempo), number(new.metronomeTempo))
     func gap(_ results: Diagnostic.Results) -> String { results.gapIsUnclear == true ? "unclear" : number(results.usualGap.map { $0 * 1000 }, 0) }
     row("Usual gap, ms", gap(old), gap(new))
+    row("Followed bar pattern", "\(old.usesBarPattern ?? false)", "\(new.usesBarPattern ?? false)")
 
     if let record = file.soundRecord {
         print("\nSound compared as \(record.kind.rawValue), setting \(number(record.setting))")

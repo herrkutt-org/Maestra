@@ -8,11 +8,12 @@ import SwiftUI
 struct SoundCard: View {
     let session: Session
     let video: URL
+    let track: MotionTrack
     let beats: BeatAnalysis
     let onSelect: (Double) -> Void
     @EnvironmentObject private var store: SessionStore
 
-    private enum Phase { case asking, listening(Double), done(SoundRecord, SoundComparison), failed(String) }
+    private enum Phase { case asking, listening(Double), comparing, done(SoundRecord, SoundComparison), failed(String) }
     @State private var phase = Phase.asking
     @State private var setting = ""
     @State private var task: Task<Void, Never>?
@@ -27,6 +28,11 @@ struct SoundCard: View {
                 Text("Listening").foregroundStyle(Theme.secondary)
                 ProgressView(value: progress)
                 Button("Cancel") { cancel() }.frame(minHeight: 44)
+            case .comparing:
+                HStack(spacing: 12) {
+                    ProgressView()
+                    Text("Comparing with your gesture").foregroundStyle(Theme.secondary)
+                }
             case .done(let record, let comparison):
                 SoundResult(record: record, comparison: comparison, gestureTempo: beats.tempo, onSelect: onSelect)
                 Button("Listen again or change") { phase = .asking }.frame(minHeight: 44)
@@ -80,11 +86,18 @@ struct SoundCard: View {
     private func open() {
         guard case .asking = phase, let record = store.sound(for: session) else { return }
         setting = record.setting.map { $0.formatted(.number.grouping(.never)) } ?? ""
-        if record.isCurrent { phase = .done(record, compare(record)) }
+        guard record.isCurrent else { return }
+        task = Task { await compare(record) }
     }
 
-    private func compare(_ record: SoundRecord) -> SoundComparison {
-        SoundComparison(runs: record.runs, gesture: beats.beats.map(\.time))
+    /// Following the shape of the bar takes a moment, so it is done in the background.
+    private func compare(_ record: SoundRecord) async {
+        phase = .comparing
+        let gesture = beats.beats.map(\.time), track = track, dominant = session.dominant
+        let comparison = await Task.detached(priority: .userInitiated) {
+            SoundComparison(runs: record.runs, gesture: gesture, path: track.gesturePath(dominant))
+        }.value
+        if !Task.isCancelled { phase = .done(record, comparison) }
     }
 
     private func listen() {
@@ -102,7 +115,7 @@ struct SoundCard: View {
                 guard !Task.isCancelled else { return }
                 let record = SoundRecord(kind: .metronome, setting: given, runs: runs)
                 store.save(record, for: session)
-                phase = .done(record, compare(record))
+                await compare(record)
             } catch {
                 if !Task.isCancelled { phase = .failed(error.localizedDescription) }
             }
@@ -112,7 +125,10 @@ struct SoundCard: View {
     private func cancel() {
         task?.cancel()
         task = nil
-        if case .listening = phase { phase = .asking }
+        switch phase {
+        case .listening, .comparing: phase = .asking
+        default: break
+        }
     }
 }
 
@@ -147,15 +163,15 @@ struct SoundResult: View {
                         .font(.subheadline).foregroundStyle(Theme.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else if let relation { Text(relation).font(.subheadline) }
-                if comparison.usualGap != nil {
+                if !comparison.points.isEmpty {
                     chart("Tempo, in beats per minute", tempoChart)
-                    chart("Your gesture against the sound", gapChart)
+                    chart(comparison.usesBarPattern ? "How your timing moved" : "Your gesture against the sound", gapChart)
                     gaps
                 }
                 changes
                 heard
             }
-            Text("An observation, not a score. It has been tested on only one real recording so far. A small, steady gap is normal: video frames, the distance to the speaker and where you feel the beat all add to it. Differences under about 50 milliseconds are not reported.")
+            Text("An observation, not a score. It has been tested on only one real recording so far. A small, steady gap is normal: video frames, the distance to the speaker and where you feel the beat all add to it. Differences under about \(comparison.usesBarPattern ? 100 : 50) milliseconds are not reported.")
                 .font(.footnote).foregroundStyle(Theme.secondary)
         }
     }
@@ -191,24 +207,39 @@ struct SoundResult: View {
     }
 
     @ViewBuilder private var gaps: some View {
-        if let usual = comparison.usualGap {
-            VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
+            if comparison.usesBarPattern {
+                Text("Single beats were hard to separate here, so Maestra followed the shape of each whole bar. It shows how your timing changed against the click, not exactly where your beat sat.")
+                    .foregroundStyle(Theme.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if let usual = comparison.usualGap {
                 Text(abs(usual) < SoundComparison.smallestChange
                      ? "Your gesture was usually together with the click, as closely as Maestra can tell."
                      : "Your gesture usually came about \(milliseconds(usual)) \(usual < 0 ? "before" : "after") the click.")
                     .fixedSize(horizontal: false, vertical: true)
-                if comparison.moments.isEmpty {
-                    Text("The gap stayed steady throughout.").foregroundStyle(Theme.secondary)
-                } else {
-                    Text("Where the gap changed").font(.headline).padding(.top, 4)
-                    ForEach(comparison.moments, id: \.start) { moment in
-                        play(moment.start, "\(moment.change < 0 ? "Earlier" : "Later") than usual, by up to \(milliseconds(moment.change))",
-                             "\(clock(moment.start)) to \(clock(moment.end))")
-                    }
+            }
+            if comparison.moments.isEmpty {
+                Text("Your timing stayed steady throughout.").foregroundStyle(Theme.secondary)
+            } else {
+                Text("Where your timing changed").font(.headline).padding(.top, 4)
+                ForEach(comparison.moments, id: \.start) { moment in
+                    play(moment.start, title(moment), detail(moment))
                 }
             }
-            .font(.subheadline)
         }
+        .font(.subheadline)
+    }
+
+    private func title(_ moment: SoundComparison.Moment) -> String {
+        if moment.isHalfway { return "About half a beat from your usual timing" }
+        return "\(moment.change < 0 ? "Earlier" : "Later") than usual, by up to \(milliseconds(moment.change))"
+    }
+
+    private func detail(_ moment: SoundComparison.Moment) -> String {
+        let time = "\(clock(moment.start)) to \(clock(moment.end))"
+        if moment.isHalfway { return time + ". This far out, early and late sound the same." }
+        if let beats = moment.beats, abs(beats) >= 0.85 { return time + ". That is about \(abs(beats) < 1.5 ? "a whole beat" : "\(Int(abs(beats).rounded())) beats")." }
+        return time
     }
 
     @ViewBuilder private var changes: some View {
@@ -320,7 +351,7 @@ struct SoundResult: View {
             AxisMarks(values: [-reach * 0.7, 0, reach * 0.7]) { value in
                 AxisValueLabel {
                     let number = value.as(Double.self) ?? 0
-                    Text(number == 0 ? "Together" : "\(Int((abs(number) / 10).rounded()) * 10) ms \(number < 0 ? "before" : "after")").foregroundStyle(Theme.secondary)
+                    Text(number == 0 ? (comparison.usesBarPattern ? "Usual" : "Together") : "\(Int((abs(number) / 10).rounded()) * 10) ms \(comparison.usesBarPattern ? (number < 0 ? "earlier" : "later") : (number < 0 ? "before" : "after"))").foregroundStyle(Theme.secondary)
                 }
             }
         }

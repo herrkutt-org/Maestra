@@ -68,6 +68,7 @@ public struct Diagnostic: Codable, Sendable {
         public var metronomeTempo: Double?
         public var usualGap: Double?
         public var gapIsUnclear: Bool?
+        public var usesBarPattern: Bool?
         public var moments: [Moment]?
 
         init(track: MotionTrack, dominant: Side, runs: [PulseRun]?) {
@@ -82,10 +83,11 @@ public struct Diagnostic: Codable, Sendable {
             leftCoverage = track.left.coverage
             rightCoverage = track.right.coverage
             guard let runs else { return }
-            let sound = SoundComparison(runs: runs, gesture: beats)
+            let sound = SoundComparison(runs: runs, gesture: beats, path: track.gesturePath(dominant))
             metronomeTempo = sound.steadyTempo
             usualGap = sound.usualGap
             gapIsUnclear = sound.isUnclear
+            usesBarPattern = sound.usesBarPattern
             moments = sound.moments.map { Moment(start: $0.start, end: $0.end, change: $0.change) }
         }
     }

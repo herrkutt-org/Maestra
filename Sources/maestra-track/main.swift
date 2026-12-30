@@ -1,6 +1,7 @@
 import Foundation
 import MaestraMotion
 import MaestraSound
+import MaestraStore
 
 let usage = """
 Usage: maestra-track <video> [--out <folder>] [--dominant left|right] [--trail <seconds>]
@@ -90,7 +91,7 @@ do {
     // Looks for a metronome only. Ordinary music is reported as no clear metronome.
     do {
         let runs = try await ClickDetector().detect(input)
-        let sound = SoundComparison(runs: runs, gesture: analysis.beats.map(\.time))
+        let sound = SoundComparison(runs: runs, gesture: analysis.beats.map(\.time), path: track.gesturePath(style.dominant))
         if runs.isEmpty { print("Sound: no clear metronome heard") }
         for run in runs { print(String(format: "Metronome: %d clicks heard from %.1f to %.1f s", run.clicks.count, run.start, run.end)) }
         if let tempo = sound.steadyTempo { print(String(format: "Metronome tempo: %.1f", tempo)) }

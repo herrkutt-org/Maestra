@@ -1,6 +1,7 @@
 # Music and conducting comparison
 
-> **Status: metronome stage built in 0.7. Tempo passed its first real recording; early and late did not (see below).**
+> **Status: metronome stage built. Tempo passed its first real recording. Early and late were rebuilt in 0.8 after failing it, and
+> need a second recording to confirm.**
 > Recorded music and live ensemble are not built. Requested by the product owner on 2026-12-30.
 
 ## What it does
@@ -72,11 +73,27 @@ Plain 4/4 at 80, meant as 20 seconds each with the click, early, then late. 30 f
   and half a beat late look the same when beats are paired one at a time, so the pairing slipped.
 - One- or two-frame tracking glitches near the bottom of the gesture added a few false beats.
 
-**Next approach:** follow the phase of the whole repeating bar pattern, mainly its sideways motion, instead of pairing single
-beats. In a trial, four versions of this agreed: steady for 20 seconds, then up to about 0.8 s early near 40 seconds, then
-about 0.4 s off. Following it continuously avoids slipping by a beat. It is not built yet.
+### Following the bar (0.8)
 
-Until then the app reports "Too unclear to call early or late" when gaps pass 35% of a beat or over 20% of clicks have no beat.
+Used only when single beats can't be paired reliably. `BarPattern`:
+
+1. describes about three bars of motion around each click as a few waves, sideways and up-and-down
+2. learns the typical shape for bars of 4, 3 and 2, and follows how far it is shifted from click to click, in small steps so that
+   it cannot slip by a beat
+3. trusts the result only if the bars are alike (at least 0.85) and the sideways and up-and-down motion give the same timing
+   (within 0.12 of a beat)
+
+| Check | Real recording | 60 simulated minutes of meaningless movement |
+|---|---|---|
+| Likeness | 0.98 | mostly 0.55 to 0.7 |
+| Disagreement, in beats | 0.03 to 0.04 | never below 0.14 |
+
+On the real recording it reports up to 850 ms early from 0:25 to 0:42, then about half a beat away until the end. Whether that is
+what was intended has not been confirmed.
+
+Limits: it averages over about three bars, so short slips are smoothed out and changes under 100 ms are not reported. It cannot say
+where in the shape the beat is felt. It does not time reactions to a tempo change. It is not used when the clicks mark half or
+double the conducted beat.
 
 ## Privacy
 

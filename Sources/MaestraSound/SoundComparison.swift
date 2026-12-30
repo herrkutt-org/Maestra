@@ -6,6 +6,7 @@ public struct SoundComparison: Sendable {
     public struct Point: Equatable, Sendable {
         public var time: Double
         /// Gesture time minus sound time, in seconds, averaged over about eight beats. Below zero means the gesture came first.
+        /// With `usesBarPattern` it is the change from the usual timing instead.
         public var gap: Double
         public var soundTempo: Double
         public var gestureTempo: Double
@@ -17,6 +18,10 @@ public struct SoundComparison: Sendable {
         public var end: Double
         /// Largest difference from the usual gap, in seconds. Below zero means earlier than usual.
         public var change: Double
+        /// The same difference in beats, when the bar pattern was followed.
+        public var beats: Double?
+        /// Most of it was about half a beat from the usual timing, where early and late can't be told apart by ear.
+        public var isHalfway = false
     }
 
     public struct TempoChange: Equatable, Sendable {
@@ -42,6 +47,8 @@ public struct SoundComparison: Sendable {
     public var usualGap: Double?
     /// The beats and sounds could not be paired reliably, so early and late are not reported.
     public var isUnclear = false
+    /// Timing came from the shape of the bar, because single beats could not be paired reliably.
+    public var usesBarPattern = false
     public var moments: [Moment] = []
     public var changes: [TempoChange] = []
     /// Sounds per minute over the whole video, or nil if the tempo changed.
@@ -57,7 +64,9 @@ public struct SoundComparison: Sendable {
     /// With more clicks than this lacking a beat, a pairing can slip to the next beat unnoticed.
     static let requiredBeats = 0.8
 
-    public init(runs separate: [PulseRun], gesture: [Double]) {
+    /// - Parameter path: The dominant hand's path, used when single beats cannot be paired. Slow for long videos, so call
+    ///   this away from the main thread.
+    public init(runs separate: [PulseRun], gesture: [Double], path: [GesturePoint] = []) {
         let runs = Self.joined(separate)
         let pulses = runs.map(Pulse.init)
         let all = pulses.flatMap(\.periods).sorted()
@@ -77,7 +86,11 @@ public struct SoundComparison: Sendable {
         guard relation != .unrelated else { return }
         let matches = pulses.map { Self.match($0, gesture, relation) }
         let gaps = matches.flatMap { $0.map(\.gap) }
-        guard gaps.count >= 8 else { isUnclear = true; return }
+        guard gaps.count >= 8 else {
+            isUnclear = true
+            followBars(pulses, path)
+            return
+        }
         // A value that really occurred: averaging the middle two could land between two habits.
         let usual = gaps.sorted()[gaps.count / 2]
         usualGap = usual
@@ -120,6 +133,7 @@ public struct SoundComparison: Sendable {
             points = []
             moments = []
             for i in changes.indices { changes[i].beatsToSettle = nil }
+            followBars(pulses, path)
         }
     }
 
@@ -146,6 +160,85 @@ public struct SoundComparison: Sendable {
         if let done = close() { moments.append(done) }
     }
 
+    // MARK: Following the bar
+
+    /// Changes smaller than this are not reported from the bar pattern, which averages over about three bars.
+    static let smallestPatternChange = 0.1
+
+    /// Reports changes only. The shape says how timing moved, but not exactly where within it the beat is felt.
+    private mutating func followBars(_ pulses: [Pulse], _ path: [GesturePoint]) {
+        guard relation == .same, !path.isEmpty, let pulse = pulses.max(by: { $0.times.count < $1.times.count }),
+              let pattern = BarPattern.find(path: path, times: pulse.times) else { return }
+        let late = pattern.shift
+        // Steadily gaining or losing several beats is a different tempo, not early or late.
+        guard late.max()! - late.min()! < 3 else {
+            relation = .unrelated
+            isUnclear = false
+            return
+        }
+        let usual = Self.commonest(late)
+        var found: [(point: Point, beats: Double)] = []
+        for (i, value) in late.enumerated() {
+            guard let period = pulse.period(at: i) else { continue }
+            let low = max(0, i - 2), high = min(late.count - 1, i + 2)
+            // Falling behind by a share of a beat for every beat means a slower gesture.
+            let slope = (late[high] - late[low]) / Double(high - low), change = value - usual
+            found.append((Point(time: pulse.times[i], gap: change * period, soundTempo: 60 / period, gestureTempo: 60 / period / (1 + slope)), change))
+        }
+        isUnclear = false
+        usesBarPattern = true
+        points = found.map(\.point)
+        moments = Self.patternMoments(found)
+    }
+
+    /// The gap held most: the middle of the narrowest band holding a quarter of them. When two are as common, the earlier in
+    /// the video wins.
+    private static func commonest(_ gaps: [Double]) -> Double {
+        let sorted = gaps.sorted(), size = max(4, gaps.count / 4)
+        let widths = (0...(sorted.count - size)).map { sorted[$0 + size - 1] - sorted[$0] }
+        let narrow = max(widths.min()! * 1.5, 0.12)
+        let bands = widths.indices.filter { widths[$0] <= narrow }.map { sorted[$0]...sorted[$0 + size - 1] }
+        func firstTime(_ band: ClosedRange<Double>) -> Int {
+            let places = gaps.indices.filter { band.contains(gaps[$0]) }
+            return places[places.count / 2]
+        }
+        let band = bands.min { firstTime($0) < firstTime($1) }!
+        return (band.lowerBound + band.upperBound) / 2
+    }
+
+    private static func patternMoments(_ found: [(point: Point, beats: Double)]) -> [Moment] {
+        typealias Item = (point: Point, beats: Double)
+        func peak(_ items: [Item]) -> Double { items.map { abs($0.point.gap) }.max() ?? 0 }
+        var groups: [[Item]] = [], open: [Item] = []
+        for item in found {
+            let now = item.point.gap, most = peak(open)
+            let continues = open.last.map { ($0.point.gap < 0) == (now < 0) && item.point.time - $0.point.time < 4 } ?? true
+            // Coming a good part of the way back starts a new moment, so one long stretch does not hide two different ones.
+            if !continues || abs(now) < smallestPatternChange || (most > 3 * smallestPatternChange && abs(now) < 0.65 * most) {
+                groups.append(open)
+                open = []
+            }
+            if abs(now) >= smallestPatternChange { open.append(item) }
+        }
+        groups.append(open)
+        // Put back together neighbours that turned out to be alike.
+        var merged: [[Item]] = []
+        for group in groups where !group.isEmpty {
+            if let last = merged.last, group[0].point.time - last[last.count - 1].point.time < 4,
+               (last[0].point.gap < 0) == (group[0].point.gap < 0), min(peak(last), peak(group)) >= 0.75 * max(peak(last), peak(group)) {
+                merged[merged.count - 1] += group
+            } else {
+                merged.append(group)
+            }
+        }
+        return merged.filter { $0.count >= 4 }.map { group in
+            let most = group.max { abs($0.beats) < abs($1.beats) }!
+            let halfway = group.filter { abs(abs($0.beats) - 0.5) < 0.15 }.count
+            return Moment(start: group[0].point.time, end: group[group.count - 1].point.time, change: most.point.gap, beats: most.beats,
+                          isHalfway: Double(halfway) >= 0.6 * Double(group.count))
+        }
+    }
+
     // MARK: The sound
 
     /// Runs separated by about one beat are one pulse whose tempo jumped.
@@ -155,8 +248,12 @@ public struct SoundComparison: Sendable {
             guard let last = result.last, let end = last.clicks.last else { result.append(run); continue }
             let before = Pulse(last).periods.last ?? 0, after = Pulse(run).periods.first ?? 0
             let pause = run.start - last.end, typical = (before + after) / 2
-            guard typical > 0, pause < typical * 1.6 else { result.append(run); continue }
-            result[result.count - 1].clicks += run.clicks.map { .init(time: $0.time, index: $0.index + end.index + 1) }
+            // A metronome that was drowned out for a while carries on exactly where it should.
+            let beats = (pause / max(typical, 0.01)).rounded(), carriesOn = abs(before / max(after, 0.01) - 1) < 0.02 && beats <= 12
+                && abs(pause - beats * typical) < 0.05 * typical
+            guard typical > 0, pause < typical * 1.6 || carriesOn else { result.append(run); continue }
+            let skipped = carriesOn ? Int(beats) : 1
+            result[result.count - 1].clicks += run.clicks.map { .init(time: $0.time, index: $0.index + end.index + skipped) }
         }
         return result
     }

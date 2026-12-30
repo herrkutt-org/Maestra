@@ -96,6 +96,15 @@ import Testing
         #expect(!SoundComparison(runs: run(clicks), gesture: conduct(clicks)).isUnclear)
     }
 
+    @Test func aDrownedOutMetronomeCarriesOn() {
+        let clicks = SimulatedSound.steady(80, to: 60), heard = clicks.filter { !(20.0...25.0).contains($0) }
+        let parts = run(clicks.filter { $0 < 20 }) + run(clicks.filter { $0 > 25 })
+        #expect(SoundComparison.joined(parts).count == 1)
+        #expect(SoundComparison.Pulse(SoundComparison.joined(parts)[0]).times.count == clicks.count && heard.count < clicks.count)
+        // Restarted out of step, so it is a separate stretch.
+        #expect(SoundComparison.joined(run(clicks.filter { $0 < 20 }) + run(clicks.filter { $0 > 25 }.map { $0 + 0.3 })).count == 2)
+    }
+
     @Test func oneLongBeatIsNotATempoChange() throws {
         let clicks = SimulatedSound.steady(80, to: 60).map { $0 < 30 ? $0 : $0 + 0.12 }
         let result = SoundComparison(runs: run(clicks), gesture: conduct(clicks))
