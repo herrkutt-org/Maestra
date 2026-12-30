@@ -56,6 +56,11 @@ is public because shared secrets do not reach private repositories on the free p
 widths. Tempo is averaged over the clip, because the low point falls early or late depending on the beat of the bar. If
 fewer than 60% of gaps are within 20% of the typical gap, no tempo is shown.
 
+**12. Hand independence compares movement in 1.5-second windows.** Resting means travelling less than 0.3 shoulder widths;
+travel is used instead of speed so slow, sustained gestures still count as movement. Mirroring means the velocities, with
+one hand flipped left to right, are at least 0.6 similar (allowing a 0.1 s lead or lag). Everything else is independent.
+The cutoffs were chosen using one real clip.
+
 ## Known limits
 
 - **Lightly tested on real people:** one clip, checked by eye. The measured accuracy figures come from a drawn figure.
@@ -64,6 +69,9 @@ fewer than 60% of gaps are within 20% of the typical gap, no tempo is shown.
   development Mac tracked. Check coverage on the actual iPhone.
 - Beats are experimental: rebounds can be counted, smooth beats missed, and "variation" includes the shape of the beat
   pattern as well as real unsteadiness. It must not be used as a score yet.
+- Hand independence is experimental. On the real clip, moving the mirroring cutoff from 0.5 to 0.7 changed mirroring from
+  32% to 5%, so treat the split as approximate. Changes between states can be up to about a second off. Both hands
+  moving the same way sideways, not as mirror images, counts as independent.
 - 2D only: movement towards or away from the camera is mostly invisible.
 - Wrists only: no fingers or baton detection yet.
 - If hands cross or are hidden, left and right may swap. Sudden swaps are cut; slow ones may not be.

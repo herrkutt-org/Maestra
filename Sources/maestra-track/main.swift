@@ -83,6 +83,9 @@ do {
     } else {
         print("Tempo: too few or too irregular beats to estimate")
     }
+    let hands = HandComparator().analyse(track, dominant: style.dominant)
+    print("Non-dominant hand: " + HandRelationship.Kind.allCases
+        .map { String(format: "%@ %.0f%%", $0.rawValue, hands.fraction($0) * 100) }.joined(separator: ", "))
     print("Video: \(videoOut.path)\nData:  \(dataOut.path)")
 } catch {
     fail("Error: \(error.localizedDescription)")

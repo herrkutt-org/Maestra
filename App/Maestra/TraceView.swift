@@ -9,20 +9,22 @@ struct TraceView: View {
     @State private var selection: PhotosPickerItem?
 
     var body: some View {
-        ScrollView {
+        ScrollViewReader { scroll in ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 header
                 switch model.phase {
                 case .ready: setup
                 case .working(let label, let progress): working(label, progress)
-                case .finished(let result): ResultView(result: result) { model.reset() }
+                case .finished(let result): 
+                    ResultView(result: result, showVideo: { withAnimation { scroll.scrollTo(ResultView.videoID, anchor: .top) } },
+                               onDone: { model.reset() })
                 case .failed(let message): failure(message)
                 }
             }
             .padding(20)
             .frame(maxWidth: 700)
             .frame(maxWidth: .infinity)
-        }
+        } }
         .background(Theme.background.ignoresSafeArea())
         .foregroundStyle(Theme.text)
         .tint(Theme.gold)
@@ -88,7 +90,9 @@ struct TraceView: View {
 
 private struct ResultView: View {
     let result: TraceResult
+    let showVideo: () -> Void
     let onDone: () -> Void
+    static let videoID = "video"
     @State private var player = AVPlayer()
 
     var body: some View {
@@ -96,7 +100,9 @@ private struct ResultView: View {
             VideoPlayer(player: player)
                 .aspectRatio(16 / 9, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .id(Self.videoID)
             BeatCard(analysis: result.beats)
+            HandCard(hands: result.hands, duration: result.duration, onSelect: play)
             VStack(alignment: .leading, spacing: 14) {
                 Text("Tracking quality").font(.system(.title3, design: .serif))
                 row("Dominant hand", result.style.dominant, result.dominantCoverage, Theme.dominant)
@@ -113,6 +119,12 @@ private struct ResultView: View {
         }
         .onAppear { player.replaceCurrentItem(with: AVPlayerItem(url: result.video)) }
         .onDisappear { player.pause() }
+    }
+
+    private func play(from time: Double) {
+        player.seek(to: CMTime(seconds: time, preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero)
+        player.play()
+        showVideo()
     }
 
     private func row(_ title: String, _ side: Side, _ coverage: Double, _ colour: Color) -> some View {

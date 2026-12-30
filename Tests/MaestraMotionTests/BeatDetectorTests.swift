@@ -81,4 +81,29 @@ import Testing
         let result = BeatDetector().analyse(MotionTrack(width: 1280, height: 720, frames: frames), hand: .right)
         #expect(abs(try #require(result.tempo) - 100) < 2)
     }
+
+    /// Bounces 0.6 s apart; the bounce before each listed beat is shallow.
+    private func bounces(depthBefore: (Int) -> Double, gap: (Int) -> Double = { _ in 0.6 }) -> BeatAnalysis {
+        var frames: [FrameSample] = [], start = 0.0
+        for i in 0..<20 {
+            for t in stride(from: 0, to: gap(i) - 0.001, by: 1.0 / 60) {
+                let lift = depthBefore(i) * sin(.pi * t / gap(i)) * SyntheticConductor.shoulderWidth / 720
+                frames.append(.init(time: start + t, leftWrist: nil, rightWrist: .init(x: 0.5, y: 0.6 - lift, confidence: 1), shoulderWidth: 144))
+            }
+            start += gap(i)
+        }
+        return BeatDetector().analyse(MotionTrack(width: 1280, height: 720, frames: frames), hand: .right)
+    }
+
+    @Test func aShallowBeatIsRecoveredInADoubleGap() {
+        let result = bounces { $0 == 9 ? 0.08 : 0.6 }
+        #expect(result.beats.contains { abs($0.time - 5.4) < 0.08 } && result.beats.contains { abs($0.time - 6.0) < 0.08 })
+        #expect(result.beats.count == 19)
+    }
+
+    @Test func oneLongBeatIsNotCountedAsTwo() throws {
+        let result = bounces(depthBefore: { _ in 0.6 }, gap: { $0 % 4 == 0 ? 0.9 : 0.55 })
+        let true60 = 60 / ((0.9 + 3 * 0.55) / 4)
+        #expect(abs(try #require(result.tempo) - true60) < 3)
+    }
 }

@@ -20,14 +20,8 @@ targets. If it fails, compare hand-landmark detection and MediaPipe on the same 
 
 ## 2. Prove the beat and tempo estimate
 
-On 2026-12-30 the iPhone marked 63 beats in the first real clip, matching the Mac exactly. One shallow inward beat was
-missed (it rose 0.09 shoulder widths; the limit is 0.1). Proposed fix: accept a shallower turn only when it falls near the
-middle of a double-length gap.
-
-The app showed 102 beats per minute and 9% variation, which agrees with the beat times read from its video (101.7).
-Weakness to fix in the next build: a long but single gap (about 1.5 times the typical one) can be counted as two beats.
-Shifting the beat times by up to one frame gave 102 or 103 in 99% of trials, but occasionally 105 to 107. Counting two
-beats only from 1.7 times the typical gap gave 102 every time.
+On 2026-12-30 the iPhone marked 63 beats at 102 per minute in the first real clip, matching the Mac. Version 0.4 also
+finds the one shallow beat that was missed.
 
 A first version is in 0.3. To check it:
 
@@ -35,6 +29,11 @@ A first version is in 0.3. To check it:
 2. Compare Maestra's tempo with the metronome (proposed target: within 2%).
 3. Compare the yellow markers with beats marked by hand, counting missed and extra ones.
 4. Then separate real unsteadiness from the shape of the beat pattern, probably by comparing the same beat in each bar.
+
+Also ask the conductor whether the mirroring and independent moments in 0.4 match how the gestures were intended.
+
+**Planned after this:** a review player (slow motion, frame by frame, jump to a beat, switch traces on and off) with saved
+sessions; then self-assessment and practice exercises; then AI coaching, once the measurements are proven.
 
 ## 3. Get onto the conductor's iPhone
 

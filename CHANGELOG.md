@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 (2026-12-30)
+
+- Added hand independence: when the non-dominant hand mirrors, moves independently or rests, on a timeline that plays the
+  video from any moment. Shown as an observation, not a score.
+- A shallow beat is now recovered when it falls in the middle of a double-length gap (64 beats on the real clip, was 63).
+- One long beat is no longer at risk of being counted as two in the tempo.
+- On the real clip: 66% resting, 17% independent, 16% mirroring. Two stretches were checked by eye and agreed.
+
 ## 0.3.0 (2026-12-30)
 
 - Added experimental beat and tempo estimates from the dominant hand, with yellow beat markers on the video.

@@ -28,6 +28,8 @@ struct TraceResult {
     let dominantCoverage: Double
     let nonDominantCoverage: Double
     let beats: BeatAnalysis
+    let hands: HandRelationship
+    let duration: Double
 }
 
 @MainActor
@@ -85,7 +87,9 @@ final class TraceModel: ObservableObject {
                 video: destination, style: style,
                 dominantCoverage: track.trajectory(dominant).coverage,
                 nonDominantCoverage: track.trajectory(dominant.opposite).coverage,
-                beats: beats))
+                beats: beats,
+                hands: HandComparator().analyse(track, dominant: dominant),
+                duration: track.frames.last?.time ?? 0))
         } catch {
             if let output { try? FileManager.default.removeItem(at: output) }
             // A cancelled run must not overwrite whatever replaced it.
