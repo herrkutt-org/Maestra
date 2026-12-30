@@ -25,17 +25,25 @@ import Testing
 
     /// Counts pixels close to a colour in a rendered overlay.
     private func pixels(_ style: OverlayStyle, like target: (Int, Int, Int)) throws -> Int {
-        let frames = (0..<30).map { i in
-            FrameSample(time: Double(i) / 30, leftWrist: .init(x: 0.7, y: 0.3 + Double(i) / 100, confidence: 1),
-                        rightWrist: .init(x: 0.3, y: 0.3 + Double(i) / 100, confidence: 1), shoulderWidth: 100)
+        let frames = (0..<30).map { (i: Int) -> FrameSample in
+            let y = 0.3 + Double(i) / 100
+            return FrameSample(time: Double(i) / 30, leftWrist: TrackedPoint(x: 0.7, y: y, confidence: 1),
+                               rightWrist: TrackedPoint(x: 0.3, y: y, confidence: 1), shoulderWidth: 100)
         }
         let renderer = OverlayRenderer(track: MotionTrack(width: 400, height: 400, frames: frames), style: style,
                                        beats: [Beat(time: 0.9, x: 0.5, y: 0.2)])
         let image = try #require(renderer.image(at: 0.96, size: CGSize(width: 400, height: 400)))
         let data = try #require(image.dataProvider?.data as Data?)
-        return stride(from: 0, to: data.count - 3, by: 4).filter {
-            abs(Int(data[$0]) - target.0) < 12 && abs(Int(data[$0 + 1]) - target.1) < 12 && abs(Int(data[$0 + 2]) - target.2) < 12
-        }.count
+        let wanted: [Int] = [target.0, target.1, target.2]
+        var count = 0
+        for start in stride(from: 0, to: data.count - 3, by: 4) {
+            let matches = (0..<3).allSatisfy { (channel: Int) -> Bool in
+                let value = Int(data[start + channel])
+                return abs(value - wanted[channel]) < 12
+            }
+            if matches { count += 1 }
+        }
+        return count
     }
 
     @Test func layersCanBeTurnedOffSeparately() throws {
