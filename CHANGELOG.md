@@ -4,7 +4,7 @@
 
 - Added the first iPhone screen: choose a video, trace both hands on the phone, watch and share the result.
 - Added GitHub workflows for tests, signing setup and TestFlight builds.
-- Not yet compiled for iPhone: that needs the first GitHub build.
+- Builds for the iPhone simulator on GitHub; signing is set up. Not yet run on a phone.
 
 ## 0.1.0 (2026-12-29)
 

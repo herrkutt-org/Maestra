@@ -30,9 +30,9 @@ GitHub builds the app and sends it to TestFlight, following the NightStride setu
 1. The repository stays public so it can use the organization's signing secrets on GitHub's free plan. Keep real names,
    recordings and student information out of it.
 2. The **Tests** workflow runs on every push and compiles the iPhone app.
-3. Run **1. Set up signing** once. It registers `com.<team id>.maestra` and reuses the existing certificate.
-4. In App Store Connect, the owner creates the Maestra app record with that identifier. Apple has no automatic way to do it.
-5. Run **2. Build for TestFlight**, then invite the conductor as a tester.
+3. Done 2026-12-29: **1. Set up signing**. It registered `com.<team id>.maestra` and reused the existing certificate.
+4. **Next:** in App Store Connect, the owner creates the Maestra app record with that identifier. Apple has no automatic way to do it.
+5. Run **2. Build for TestFlight** (if GitHub reports that no runner was available, run it again), then invite the conductor as a tester.
 
 Secrets used: `TEAMID`, `GH_PAT`, `MATCH_PASSWORD`, `FASTLANE_KEY_ID`, `FASTLANE_ISSUER_ID`, `FASTLANE_KEY`.
 

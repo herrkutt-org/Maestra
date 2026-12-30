@@ -8,7 +8,7 @@ An iPhone app, in development, that helps music educators study and improve thei
 
 **v0.1: hand-tracking prototype (Mac command line).** Give it a conducting video and it returns a copy with
 both wrists traced: electric blue for the dominant hand, purple for the other. A first iPhone screen is written in
-`App/` but has not been built or run yet.
+`App/` and builds on GitHub, but has not been run on a phone yet.
 
 It has been tested only on a **simulated** figure, not yet on a real conductor. See `NEXT_STEPS.md`.
 
