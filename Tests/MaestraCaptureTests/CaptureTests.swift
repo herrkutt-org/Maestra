@@ -59,12 +59,20 @@ import Testing
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("setup-\(UUID().uuidString).mp4")
         defer { try? FileManager.default.removeItem(at: url) }
         try await SyntheticConductor(duration: 0.5).write(to: url)
-        let found = try await Samples(url).video.compactMap { CMSampleBufferGetImageBuffer($0) }.map { try SetupSample($0, time: 0) }
+        let video = try await Samples(url).video
+        let found = try await onOwnThread { try video.compactMap { CMSampleBufferGetImageBuffer($0) }.map { try SetupSample($0, time: 0) } }
         // Vision on GitHub's virtual Macs misses some frames.
         let seen = try #require(found.first { $0.neck != nil && $0.leftWrist && $0.rightWrist })
         #expect(abs(try #require(seen.neck).x - 0.5) < 0.05 && seen.hips != nil)
         #expect(abs(try #require(seen.shoulderWidth) - SyntheticConductor.shoulderWidth) < 45)
         #expect(seen.brightness > 0.2 && seen.brightness < 0.95)
+    }
+}
+
+/// Reading video and running Vision wait for the system. On Swift's shared threads that could block every other test.
+private func onOwnThread<T>(_ work: @escaping () throws -> T) async throws -> T {
+    try await withCheckedThrowingContinuation { done in
+        DispatchQueue(label: "test.reading").async { done.resume(with: Result { try work() }) }
     }
 }
 
@@ -79,7 +87,11 @@ private struct Samples {
             kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarFullRange])
         reader.add(output)
         reader.startReading()
-        while let sample = output.copyNextSampleBuffer() { if CMSampleBufferGetImageBuffer(sample) != nil { video.append(sample) } }
+        video = try await onOwnThread {
+            var found: [CMSampleBuffer] = []
+            while let sample = output.copyNextSampleBuffer() { if CMSampleBufferGetImageBuffer(sample) != nil { found.append(sample) } }
+            return found
+        }
     }
 
     /// Quiet sound with one loud moment.
@@ -136,13 +148,15 @@ private struct Samples {
             AVFormatIDKey: kAudioFormatLinearPCM, AVLinearPCMBitDepthKey: 16, AVLinearPCMIsFloatKey: false, AVLinearPCMIsNonInterleaved: false])
         reader.add(output)
         reader.startReading()
-        var loud: Double?
-        while loud == nil, let sample = output.copyNextSampleBuffer(), let block = CMSampleBufferGetDataBuffer(sample) {
-            let bytes = try block.dataBytes()
-            let values = bytes.withUnsafeBytes { Array($0.bindMemory(to: Int16.self)) }
-            if let i = values.firstIndex(where: { abs(Int($0)) > 8000 }) {
-                loud = CMSampleBufferGetPresentationTimeStamp(sample).seconds + Double(i) / 48_000
+        let loud: Double? = try await onOwnThread {
+            while let sample = output.copyNextSampleBuffer(), let block = CMSampleBufferGetDataBuffer(sample) {
+                let bytes = try block.dataBytes()
+                let values = bytes.withUnsafeBytes { Array($0.bindMemory(to: Int16.self)) }
+                if let i = values.firstIndex(where: { abs(Int($0)) > 8000 }) {
+                    return CMSampleBufferGetPresentationTimeStamp(sample).seconds + Double(i) / 48_000
+                }
             }
+            return nil
         }
         // Loud at 1.5 s, and the movie starts at 0.5 s.
         #expect(abs(try #require(loud) - 1.0) < 0.01)

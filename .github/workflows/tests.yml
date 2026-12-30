@@ -24,7 +24,19 @@ jobs:
       - name: Select Xcode
         run: sudo xcode-select --switch /Applications/Xcode_26.6.app/Contents/Developer
       - name: Engine tests
-        run: swift test
+        timeout-minutes: 15
+        run: |
+          swift build --build-tests
+          swift test --skip-build &
+          tests=$!
+          # If the tests hang, say where instead of waiting for the time limit.
+          for _ in $(seq 1 300); do sleep 1; kill -0 $tests 2>/dev/null || break; done
+          if kill -0 $tests 2>/dev/null; then
+            echo "::error::The tests hung. Where each thread was:"
+            for p in $(pgrep -f 'swiftpm-testing|xctest'); do sample $p 1 -mayDie 2>/dev/null | sed -n '/Call graph/,/Total number/p' | cut -c1-200 | head -300; done
+            exit 1
+          fi
+          wait $tests
 
   app:
     name: iPhone simulator build

@@ -39,26 +39,49 @@ public struct VideoTracker {
         ])
         output.alwaysCopiesSampleData = false
         reader.add(output)
-        guard reader.startReading() else {
-            throw MotionError.unreadable(reader.error?.localizedDescription ?? "unknown error")
+        // Reading and detecting both wait for the system. On Swift's shared threads several at once could block
+        // every thread there is, so this gets its own.
+        let job = Job(reader: reader, output: output, orientation: orientation, size: size, duration: duration)
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                DispatchQueue(label: "maestra.tracking", qos: .userInitiated).async {
+                    continuation.resume(with: Result { try job.run(progress: progress) })
+                }
+            }
+        } onCancel: {
+            reader.cancelReading()
+        }
+    }
+
+    /// Used by one queue at a time, so it is safe to hand over.
+    private struct Job: @unchecked Sendable {
+        let reader: AVAssetReader
+        let output: AVAssetReaderTrackOutput
+        let orientation: CGImagePropertyOrientation
+        let size: CGSize
+        let duration: Double
+
+        func run(progress: (@Sendable (Double) -> Void)?) throws -> MotionTrack {
+            guard reader.startReading() else { throw failure }
+            var frames: [FrameSample] = []
+            var selector = ConductorSelector()
+            while let buffer = output.copyNextSampleBuffer() {
+                if reader.status == .cancelled { break }
+                guard CMSampleBufferGetImageBuffer(buffer) != nil else { continue }
+                let time = CMSampleBufferGetPresentationTimeStamp(buffer).seconds
+                let frame = try autoreleasepool {
+                    try VideoTracker.detect(in: buffer, orientation: orientation, size: size, time: time, selector: &selector)
+                }
+                frames.append(frame)
+                if duration > 0 { progress?(min(time / duration, 1)) }
+            }
+            if reader.status == .failed || reader.status == .cancelled { throw failure }
+            return MotionTrack(width: size.width, height: size.height, frames: frames)
         }
 
-        var frames: [FrameSample] = []
-        var selector = ConductorSelector()
-        while let buffer = output.copyNextSampleBuffer() {
-            try Task.checkCancellation()
-            guard CMSampleBufferGetImageBuffer(buffer) != nil else { continue }
-            let time = CMSampleBufferGetPresentationTimeStamp(buffer).seconds
-            let frame = try autoreleasepool {
-                try Self.detect(in: buffer, orientation: orientation, size: size, time: time, selector: &selector)
-            }
-            frames.append(frame)
-            if duration > 0 { progress?(min(time / duration, 1)) }
+        private var failure: Error {
+            reader.status == .cancelled ? CancellationError() : MotionError.unreadable(reader.error?.localizedDescription ?? "unknown error")
         }
-        if reader.status == .failed {
-            throw MotionError.unreadable(reader.error?.localizedDescription ?? "unknown error")
-        }
-        return MotionTrack(width: size.width, height: size.height, frames: frames)
     }
 
     private static func detect(
