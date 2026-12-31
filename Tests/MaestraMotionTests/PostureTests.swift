@@ -52,6 +52,16 @@ import Testing
         #expect(analyse(track { t in (8..<8.6).contains(t) ? Pose(head: 0.2) : Pose() }).moments.isEmpty)
     }
 
+    @Test func headIsJudgedGoingIntoAMoment() {
+        let report = analyse(track { t in (8..<12).contains(t) ? Pose(head: 0.2) : Pose() })
+        #expect(report.head(leadingTo: 5) == .raised)
+        #expect(report.head(leadingTo: 10.5) == .lowered)
+        #expect(report.head(leadingTo: 8.5) == .partlyLowered)
+        // Too close to the start of the video to see what led up to it.
+        #expect(report.head(leadingTo: 0.2) == nil)
+        #expect(analyse(track(faceSeen: false) { _ in Pose() }).head(leadingTo: 5) == nil)
+    }
+
     @Test func aTiltedCameraIsNotAPosture() {
         // Everything is turned by the same amount throughout.
         #expect(analyse(track { _ in Pose(tilt: 7, lean: -7) }).moments.isEmpty)
@@ -125,4 +135,34 @@ import Testing
         #expect(analyse(seconds: 5) { _ in 1 }.usual == nil)
         #expect(analyse(seconds: 1) { _ in 1 }.dominant.isEmpty)
     }
+}
+
+@Suite struct StartFinderTests {
+    /// The right hand beats at 100 per minute except while still. Lowest points are the beats.
+    private func starts(seconds: Double = 20, still: [Range<Double>], jitter: Double = 0.02) -> [Double] {
+        let unit = 200.0, w = 1920.0, h = 1080.0
+        let frames = (0..<Int(seconds * 30)).map { i -> FrameSample in
+            let t = Double(i) / 30, held = still.first { $0.contains(t) }
+            // Holding at the top of the gesture, then continuing from there.
+            let moving = t - still.reduce(0) { $0 + max(0, min(t, $1.upperBound) - $1.lowerBound) }
+            let y = -0.35 * cos(2 * Double.pi * moving / 0.6)
+            let shake = held == nil ? 0 : jitter * sin(t * 9)
+            let point = TrackedPoint(x: 0.4 + shake * unit / w, y: 0.5 + (y + shake) * unit / h, confidence: 1)
+            return FrameSample(time: t, leftWrist: nil, rightWrist: point, shoulderWidth: unit)
+        }
+        let track = MotionTrack(width: w, height: h, frames: frames)
+        return StartFinder().starts(in: track, hand: .right, beats: BeatDetector().analyse(track, hand: .right).beats)
+    }
+
+    @Test func findsTheOpeningAndARestart() throws {
+        let found = starts(still: [0..<3, 9..<11])
+        try #require(found.count == 2)
+        #expect(abs(found[0] - 3.3) < 0.15 && abs(found[1] - 11.3) < 0.15)
+    }
+
+    @Test func aVideoThatBeginsMidGestureHasNoStart() { #expect(starts(still: []).isEmpty) }
+
+    @Test func aBriefStopIsNotAStart() { #expect(starts(still: [6..<6.4]).isEmpty) }
+
+    @Test func aHandThatNeverMovesHasNoStart() { #expect(starts(still: [0..<20]).isEmpty) }
 }

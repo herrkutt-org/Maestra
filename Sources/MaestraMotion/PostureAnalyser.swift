@@ -32,6 +32,19 @@ public struct PostureReport: Sendable {
     /// Seconds in which the shoulders and hips could be measured.
     public var measuredDuration = 0.0
 
+    /// How far the nose must drop to count as lowered, in shoulder widths.
+    var headLimit = 0.0
+
+    public enum Head: Sendable { case raised, partlyLowered, lowered }
+
+    /// The head from a second before a moment until just after it. Nil if it couldn't be followed there.
+    public func head(leadingTo time: Double) -> Head? {
+        let near = points.filter { $0.time >= time - 1 && $0.time <= time + 0.25 }.compactMap(\.headDrop)
+        guard near.count >= 3 else { return nil }
+        let lowered = near.filter { $0 > headLimit }.count
+        return lowered == 0 ? .raised : lowered == near.count ? .lowered : .partlyLowered
+    }
+
     /// Share of the measured time, 0...1.
     public func fraction(_ kinds: Kind...) -> Double {
         guard measuredDuration > 0 else { return 0 }
@@ -57,6 +70,7 @@ public struct PostureAnalyser: Sendable {
 
     public func analyse(_ track: MotionTrack) -> PostureReport {
         var report = PostureReport()
+        report.headLimit = headLimit
         report.hasBody = track.frames.contains { $0.body != nil }
         guard report.hasBody, let first = track.frames.first?.time, let last = track.frames.last?.time else { return report }
         let readings = track.frames.compactMap { reading($0, in: track) }

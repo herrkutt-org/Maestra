@@ -103,6 +103,9 @@ invisible, which the app says. A lowered head is measured from nose and ears, no
 right in only a few of 64 frames of two real clips: the stick blurs into a fan at 30 fps, disappears against light clothing, and
 door frames look like batons.
 
+**23. A start is only named after clear stillness.** The first evenly spaced beat was tried and gave 0:12 for a clip already under
+way at 0:00. `StartFinder` needs the hand still for 0.8 seconds. The conductor's own marks cover everything else.
+
 ## Known limits
 
 - **Lightly tested on real people:** one clip, checked by eye. The measured accuracy figures come from a drawn figure.

@@ -2,6 +2,19 @@ import Charts
 import MaestraMotion
 import SwiftUI
 
+/// The passages where the gesture was clearly larger or smaller than usual.
+struct SizeMoments: View {
+    let size: GestureSize
+    let onSelect: (Double) -> Void
+
+    var body: some View {
+        ForEach(size.moments, id: \.start) { moment in
+            MomentRow(title: "\(moment.isLarger ? "Larger" : "Smaller"): \(percent(moment.ratio)) of usual",
+                      start: moment.start, end: moment.end, onSelect: onSelect)
+        }
+    }
+}
+
 /// How much space the gestures used, and where that changed.
 struct SizeCard: View {
     let size: GestureSize
@@ -38,10 +51,7 @@ struct SizeCard: View {
                     Text("Your gesture stayed close to its usual size throughout.").foregroundStyle(Theme.secondary)
                 } else {
                     Text("Where it changed most").font(.headline)
-                    ForEach(size.moments, id: \.start) { moment in
-                        MomentRow(title: "\(moment.isLarger ? "Larger" : "Smaller"): \(percent(moment.ratio)) of usual",
-                                  start: moment.start, end: moment.end, onSelect: onSelect)
-                    }
+                    SizeMoments(size: size, onSelect: onSelect)
                 }
                 Text("This describes what happened and is not a score. Whether a size suits the music is for you to judge. Each point covers about \(Int(size.window.rounded())) seconds, so short changes are smoothed out. Movement towards the camera can't be seen, and only the wrist is measured, not the baton.")
                     .font(.footnote).foregroundStyle(Theme.secondary)

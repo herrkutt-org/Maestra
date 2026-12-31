@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.0 (2026-12-30)
+
+- Scoring shows gesture size, with its larger and smaller passages ready to play, beside dynamics and economy of motion.
+- Maestra says whether the head was up going into a start, when the hand was clearly still beforehand. A video that begins with
+  conducting under way has no visible start, and none is guessed. Not yet seen on a real recording.
+- Beside eye contact, it also checks the head before the moments marked under preparatory gestures and cueing.
+- Neither affects a score. The cutoffs come from real clips, not from published standards: the research found none.
+
 ## 0.11.0 (2026-12-30)
 
 - **Gesture size:** usual width and height of the dominant hand's gesture in shoulder widths, a chart of both hands over time,

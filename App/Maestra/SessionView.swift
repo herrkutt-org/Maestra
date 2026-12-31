@@ -9,6 +9,8 @@ struct SessionAnalysis {
     let hands: HandRelationship
     let posture: PostureReport
     let size: GestureSize
+    /// First beats after the hand was still.
+    let starts: [Double]
 
     init(_ track: MotionTrack, dominant: Side) {
         self.track = track
@@ -16,6 +18,7 @@ struct SessionAnalysis {
         hands = HandComparator().analyse(track, dominant: dominant)
         posture = PostureAnalyser().analyse(track)
         size = GestureSizer().analyse(track, dominant: dominant, tempo: beats.tempo)
+        starts = StartFinder().starts(in: track, hand: dominant, beats: beats.beats)
     }
 }
 
@@ -130,7 +133,7 @@ private struct SessionContent: View {
                 showVideo()
             }
             if analysis.posture.hasBody {
-                PostureCard(posture: analysis.posture) { time in
+                PostureCard(posture: analysis.posture, starts: analysis.starts) { time in
                     review.play(from: time)
                     showVideo()
                 }

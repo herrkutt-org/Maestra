@@ -37,9 +37,37 @@ struct MomentRow: View {
     }
 }
 
+extension PostureReport.Head {
+    var title: String {
+        switch self {
+        case .raised: return "up"
+        case .partlyLowered: return "lowered for part of it"
+        case .lowered: return "lowered"
+        }
+    }
+}
+
+/// Whether the head was up in the second before each moment. Moments where it couldn't be followed are left out.
+struct HeadMoments: View {
+    let title: String
+    let posture: PostureReport
+    let times: [Double]
+    let onSelect: (Double) -> Void
+
+    var body: some View {
+        ForEach(times, id: \.self) { time in
+            if let head = posture.head(leadingTo: time) {
+                MomentRow(title: "\(title): \(head.title)", start: max(0, time - 1), end: time, onSelect: onSelect)
+            }
+        }
+    }
+}
+
 /// Where the head, shoulders or upper body moved away from their usual position.
 struct PostureCard: View {
     let posture: PostureReport
+    /// First beats after the hand was still.
+    let starts: [Double]
     let onSelect: (Double) -> Void
 
     private var canSeeHead: Bool { posture.points.contains { $0.headDrop != nil } }
@@ -53,6 +81,7 @@ struct PostureCard: View {
                 if canSeeHead { row("Head lowered", posture.fraction(.headLowered)) }
                 row("One shoulder higher than usual", posture.fraction(.leftShoulderHigher, .rightShoulderHigher))
                 row("Leaning more than usual", posture.fraction(.leanLeft, .leanRight))
+                HeadMoments(title: "Head going into a start", posture: posture, times: starts, onSelect: onSelect)
                 if posture.moments.isEmpty {
                     Text("Your posture stayed close to its usual position throughout.").foregroundStyle(Theme.secondary)
                 } else {

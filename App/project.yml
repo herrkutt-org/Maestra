@@ -28,7 +28,7 @@ targets:
       base:
         SWIFT_VERSION: "5.0"
         PRODUCT_BUNDLE_IDENTIFIER: com.$(DEVELOPMENT_TEAM).maestra
-        MARKETING_VERSION: "0.11"
+        MARKETING_VERSION: "0.12"
         CURRENT_PROJECT_VERSION: "1"
         VERSIONING_SYSTEM: apple-generic
         CODE_SIGN_STYLE: Manual

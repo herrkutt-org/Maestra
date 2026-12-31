@@ -123,15 +123,46 @@ struct ScoringView: View {
         case .eyeContact:
             guard analysis.posture.points.contains(where: { $0.headDrop != nil }) else { return nil }
             return "Your head was lowered for \(percent(analysis.posture.fraction(.headLowered))) of the time. Maestra can't see where your eyes are looking."
+        case .dynamics:
+            guard let sizes else { return nil }
+            return "\(sizes) Compare the changes with the loud and soft passages in the music. Maestra doesn't know what the score asks for."
+        case .economy:
+            guard let sizes else { return nil }
+            return "\(sizes) A large gesture isn't wasteful if the music asks for it. Maestra can't tell whether a movement had a purpose."
         default:
             return nil
         }
     }
 
+    /// Moments the conductor marked in another category.
+    private func marked(_ id: Competency.ID) -> [Double] { (store.assessments[session.id] ?? Assessment())[id].moments.sorted() }
+
+    @ViewBuilder private var headMoments: some View {
+        let posture = analysis.posture, preparations = marked(.preparation), cues = marked(.cueing)
+        HeadMoments(title: "Head going into a start", posture: posture, times: analysis.starts) { review.play(from: $0) }
+        HeadMoments(title: "Before your marked preparation", posture: posture, times: preparations) { review.play(from: $0) }
+        HeadMoments(title: "Before your marked cue", posture: posture, times: cues) { review.play(from: $0) }
+        if preparations.isEmpty && cues.isEmpty {
+            Text("Mark moments under Preparatory gestures and Cueing, and Maestra will check here whether your head was up going into them.")
+                .foregroundStyle(Theme.secondary)
+        }
+    }
+
+    private var sizes: String? {
+        guard let range = analysis.size.range else { return nil }
+        func number(_ value: Double) -> String { value.formatted(.number.precision(.fractionLength(1))) }
+        let changes = analysis.size.moments.isEmpty ? " It stayed close to its usual size throughout." : ""
+        return "Your dominant hand's gesture ranged from \(number(range.lowerBound)) to \(number(range.upperBound)) shoulder widths, corner to corner.\(changes)"
+    }
+
+    private var showsSizes: Bool { category.id == .dynamics || category.id == .economy }
+
     private func observation(_ text: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Label("Maestra's estimate", systemImage: "waveform.path").font(.subheadline.weight(.semibold))
             Text(text).font(.subheadline)
+            if showsSizes { SizeMoments(size: analysis.size) { review.play(from: $0) }.font(.subheadline) }
+            if category.id == .eyeContact { headMoments.font(.subheadline) }
             Text("Experimental. It doesn't affect your score.").font(.footnote).foregroundStyle(Theme.secondary)
         }
         .card()

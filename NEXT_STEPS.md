@@ -14,7 +14,8 @@
    stage until both pass.
 5. **Check saving to Photos (0.10)** on the iPhone: the reminder appears on a new recording, saving asks permission once, and the
    reminder then disappears.
-6. **Check posture and gesture size (0.11)** on the iPhone: does the conductor agree with the moments listed? For a session made
+6. **Check posture and gesture size (0.11, 0.12)** on the iPhone: does the conductor agree with the moments listed, and with the head
+   going into starts and marked cues? Do they help while scoring dynamics, economy of motion and eye contact? For a session made
    before 0.11, tap **Measure posture**.
 7. **Record a clip with tape on the baton,** so tip tracking can be built: fluorescent green tape around the last 5 cm, 60 fps,
    bright light, plain background, no green in shot. Clip A: hold the baton still in five directions, a few seconds each.
