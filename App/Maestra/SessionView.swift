@@ -7,11 +7,15 @@ struct SessionAnalysis {
     let track: MotionTrack
     let beats: BeatAnalysis
     let hands: HandRelationship
+    let posture: PostureReport
+    let size: GestureSize
 
     init(_ track: MotionTrack, dominant: Side) {
         self.track = track
         beats = BeatDetector().analyse(track, hand: dominant)
         hands = HandComparator().analyse(track, dominant: dominant)
+        posture = PostureAnalyser().analyse(track)
+        size = GestureSizer().analyse(track, dominant: dominant, tempo: beats.tempo)
     }
 }
 
@@ -32,9 +36,12 @@ struct SessionView: View {
                     Text(session.name).font(.system(.title, design: .serif).weight(.semibold))
                     if session.needsCopy { CopyCard(session: session, video: store.library.videoURL(for: session)) }
                     if let analysis {
-                        SessionContent(session: session, analysis: analysis, video: store.library.videoURL(for: session)) {
+                        SessionContent(session: session, analysis: analysis, video: store.library.videoURL(for: session), showVideo: {
                             withAnimation { scroll.scrollTo(SessionContent.videoID, anchor: .top) }
-                        }
+                        }, onTracked: { track in
+                            let dominant = session.dominant
+                            Task { self.analysis = await Task.detached { SessionAnalysis(track, dominant: dominant) }.value }
+                        })
                     } else if let problem {
                         Text("This session could not be opened. \(problem)").foregroundStyle(Theme.secondary).card()
                     } else {
@@ -92,11 +99,14 @@ private struct SessionContent: View {
     let analysis: SessionAnalysis
     let video: URL
     let showVideo: () -> Void
+    let onTracked: (MotionTrack) -> Void
     @StateObject private var review: ReviewPlayer
     @State private var isScoring = false
     @State private var isShowingResult = false
 
-    init(session: Session, analysis: SessionAnalysis, video: URL, showVideo: @escaping () -> Void) {
+    init(session: Session, analysis: SessionAnalysis, video: URL, showVideo: @escaping () -> Void,
+         onTracked: @escaping (MotionTrack) -> Void) {
+        self.onTracked = onTracked
         self.session = session
         self.analysis = analysis
         self.video = video
@@ -114,6 +124,18 @@ private struct SessionContent: View {
             HandCard(hands: analysis.hands, duration: session.duration) { time in
                 review.play(from: time)
                 showVideo()
+            }
+            SizeCard(size: analysis.size, dominant: session.dominant) { time in
+                review.play(from: time)
+                showVideo()
+            }
+            if analysis.posture.hasBody {
+                PostureCard(posture: analysis.posture) { time in
+                    review.play(from: time)
+                    showVideo()
+                }
+            } else {
+                PostureUpdateCard(session: session, onUpdated: onTracked)
             }
             SoundCard(session: session, video: video, track: analysis.track, beats: analysis.beats) { time in
                 review.play(from: time)

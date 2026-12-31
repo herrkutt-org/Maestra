@@ -198,6 +198,8 @@ private struct SessionRow: View {
     }
 }
 
+func percent(_ fraction: Double) -> String { fraction.formatted(.percent.precision(.fractionLength(0))) }
+
 /// Minutes and seconds, such as 1:07.
 func clock(_ seconds: Double) -> String {
     let whole = Int(seconds.rounded())

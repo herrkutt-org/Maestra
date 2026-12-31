@@ -27,7 +27,7 @@ struct DiagnosticCard: View {
                 .fixedSize(horizontal: false, vertical: true)
             DisclosureGroup("What's in the file") {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Included: wrist positions and shoulder width in each frame, Maestra's results, the times and strength of sudden sounds, how strongly new sounds start 100 times a second if you compared with music, your app, iPhone and iOS versions, the video's length, size and frame rate, and your note.")
+                    Text("Included: the positions of your wrists, nose, ears, shoulders and hips in each frame, and your shoulder width, Maestra's results, the times and strength of sudden sounds, how strongly new sounds start 100 times a second if you compared with music, your app, iPhone and iOS versions, the video's length, size and frame rate, and your note.")
                     Text("Left out: the video, the sound itself, and your scores unless you include them below.")
                     Text("The file is named after this session, so rename the session first if its name is private.")
                 }

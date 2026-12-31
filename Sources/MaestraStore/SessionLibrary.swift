@@ -97,6 +97,11 @@ public struct SessionLibrary: Sendable {
         try JSONDecoder().decode(MotionTrack.self, from: Data(contentsOf: folder(session).appendingPathComponent(Self.tracking)))
     }
 
+    /// Replaces the tracking after following the saved video again. The old tracking stays if this fails.
+    public func save(_ track: MotionTrack, for session: Session) throws {
+        try JSONEncoder().encode(track).write(to: folder(session).appendingPathComponent(Self.tracking), options: .atomic)
+    }
+
     /// Nil when the session has not been scored. A file that exists but cannot be read is an error, so it is never overwritten unseen.
     public func assessment(for session: Session) throws -> Assessment? {
         let file = folder(session).appendingPathComponent(Self.scores)

@@ -13,6 +13,8 @@ public struct OverlayStyle: Equatable, Sendable {
     public var showsNonDominant = true
     public var showsBeats = true
     public var showsLegend = true
+    /// Off until chosen: it covers the conductor.
+    public var showsPosture = false
 
     // Overlay colours from the project brief: electric blue and purple.
     static let dominantColour = CGColor(srgbRed: 0.10, green: 0.62, blue: 1.0, alpha: 1)
@@ -20,6 +22,9 @@ public struct OverlayStyle: Equatable, Sendable {
 
     // Ictus colour from the brief: yellow.
     static let beatColour = CGColor(srgbRed: 1.0, green: 0.90, blue: 0.15, alpha: 1)
+
+    // Posture colour from the brief: green.
+    static let postureColour = CGColor(srgbRed: 0.20, green: 0.78, blue: 0.48, alpha: 1)
 
     public init(dominant: Side = .right, trailDuration: Double = 1.5) {
         self.dominant = dominant
@@ -76,6 +81,7 @@ public struct OverlayRenderer: Sendable {
     /// Draws one moment into a context whose origin is bottom-left. Used for exports and for live playback.
     public func draw(at time: Double, size: CGSize, in context: CGContext) {
         let unit = min(size.width, size.height) / 1080
+        if style.showsPosture { drawPosture(at: time, size: size, unit: unit, in: context) }
         for side in [style.dominant.opposite, style.dominant] where shows(side) {
             draw(track.trajectory(side), at: time, colour: colour(side), size: size, unit: unit, in: context)
         }
@@ -115,6 +121,47 @@ public struct OverlayRenderer: Sendable {
         }
     }
 
+    /// Lines across the shoulders and hips, one joining their middles, and a dot on the nose.
+    private func drawPosture(at time: Double, size: CGSize, unit: Double, in context: CGContext) {
+        var low = 0, high = track.frames.count
+        while low < high {
+            let middle = (low + high) / 2
+            if track.frames[middle].time > time + 0.001 { high = middle } else { low = middle + 1 }
+        }
+        guard low > 0, time - track.frames[low - 1].time <= 0.05, let body = track.frames[low - 1].body else { return }
+        func place(_ p: TrackedPoint?) -> CGPoint? {
+            guard let p, p.confidence >= 0.3 else { return nil }
+            return CGPoint(x: p.x * size.width, y: (1 - p.y) * size.height)
+        }
+        func middle(_ a: CGPoint, _ b: CGPoint) -> CGPoint { CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2) }
+        var lines: [(CGPoint, CGPoint)] = [], dots: [CGPoint] = []
+        var shoulders: CGPoint?
+        if let l = place(body.leftShoulder), let r = place(body.rightShoulder) {
+            lines.append((l, r))
+            dots += [l, r]
+            shoulders = middle(l, r)
+        }
+        if let l = place(body.leftHip), let r = place(body.rightHip) {
+            lines.append((l, r))
+            dots += [l, r]
+            if let shoulders { lines.append((shoulders, middle(l, r))) }
+        }
+        if let nose = place(body.nose) { dots.append(nose) }
+        context.setLineCap(.round)
+        context.setStrokeColor(OverlayStyle.postureColour)
+        context.setLineWidth(5 * unit)
+        for line in lines {
+            context.move(to: line.0)
+            context.addLine(to: line.1)
+        }
+        context.strokePath()
+        context.setFillColor(OverlayStyle.postureColour)
+        for dot in dots {
+            let r = 9 * unit
+            context.fillEllipse(in: CGRect(x: dot.x - r, y: dot.y - r, width: 2 * r, height: 2 * r))
+        }
+    }
+
     /// Each beat appears as it happens, large at first, then fades with the trail.
     private func drawBeats(at time: Double, size: CGSize, unit: Double, in context: CGContext) {
         for beat in beats where beat.time <= time && time - beat.time < style.trailDuration {
@@ -149,6 +196,7 @@ public struct OverlayRenderer: Sendable {
             (colour(side), "\(side == style.dominant ? "Dominant" : "Non-dominant") hand (\(side.rawValue))")
         }
         if style.showsBeats && !beats.isEmpty { rows.append((OverlayStyle.beatColour, "Beat (estimated)")) }
+        if style.showsPosture && track.frames.contains(where: { $0.body != nil }) { rows.append((OverlayStyle.postureColour, "Posture")) }
         guard !rows.isEmpty else { return }
         let margin = 32 * unit, rowHeight = 42 * unit
         let panel = CGRect(x: margin, y: margin, width: 410 * unit, height: rowHeight * Double(rows.count) + 24 * unit)

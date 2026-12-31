@@ -14,7 +14,13 @@
    stage until both pass.
 5. **Check saving to Photos (0.10)** on the iPhone: the reminder appears on a new recording, saving asks permission once, and the
    reminder then disappears.
-6. **Use diagnostic files:** the conductor exports one from a session, then run
+6. **Check posture and gesture size (0.11)** on the iPhone: does the conductor agree with the moments listed? For a session made
+   before 0.11, tap **Measure posture**.
+7. **Record a clip with tape on the baton,** so tip tracking can be built: fluorescent green tape around the last 5 cm, 60 fps,
+   bright light, plain background, no green in shot. Clip A: hold the baton still in five directions, a few seconds each.
+   Clip B: 4/4 at 80 for a minute. Without tape the tip can't be followed: tried on 64 real frames on 2026-12-30.
+8. **Live ensemble is postponed.** Everything above can be recorded at home.
+9. **Use diagnostic files:** the conductor exports one from a session, then run
    `scripts/diagnose.sh "path/to/file.maestra.json"`. Never commit these files.
 
 The full order is in `ROADMAP.md`.

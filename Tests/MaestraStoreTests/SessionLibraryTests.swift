@@ -36,6 +36,19 @@ import Testing
         #expect(!FileManager.default.fileExists(atPath: source.path))
     }
 
+    @Test func trackingCanBeReplacedWithoutTouchingTheRest() throws {
+        defer { try? FileManager.default.removeItem(at: root) }
+        let library = try library()
+        let session = try library.add(video: video(), track: track, name: "Older", dominant: .right)
+        #expect(try library.track(for: session).frames.allSatisfy { $0.body == nil })
+        var frames = track.frames
+        for i in frames.indices { frames[i].body = BodyPoints(nose: .init(x: 0.5, y: 0.2, confidence: 0.8)) }
+        try library.save(MotionTrack(width: 1080, height: 1920, frames: frames), for: session)
+        #expect(try library.track(for: session).frames.map(\.body) == frames.map(\.body))
+        #expect(try library.sessions() == [session])
+        #expect(try Data(contentsOf: library.videoURL(for: session)).count == 5000)
+    }
+
     @Test func newestComesFirst() throws {
         defer { try? FileManager.default.removeItem(at: root) }
         let library = try library()

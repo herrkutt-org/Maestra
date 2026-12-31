@@ -36,6 +36,12 @@ import Testing
             #expect(median < 0.15)
         }
 
+        // The figure never moves its shoulders or hips, whose places are known.
+        let bodies = track.frames.compactMap(\.body).filter { $0.leftShoulder != nil && $0.rightShoulder != nil && $0.leftHip != nil }
+        #expect(Double(bodies.count) > Self.minimumCoverage * 60)
+        let shoulder = try #require(bodies.first?.rightShoulder)
+        #expect(hypot(shoulder.x * track.width - 568, shoulder.y * track.height - 238) < 0.3 * SyntheticConductor.shoulderWidth)
+
         let output = folder.appendingPathComponent("overlay.mp4")
         try await OverlayRenderer(track: track).export(video: clip, to: output)
         let duration = try await AVURLAsset(url: output).load(.duration).seconds

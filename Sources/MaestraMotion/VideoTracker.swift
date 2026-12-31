@@ -116,7 +116,16 @@ public struct VideoTracker {
         if let l = point(.leftShoulder), let r = point(.rightShoulder), min(l.confidence, r.confidence) >= 0.3 {
             shoulderWidth = hypot((l.x - r.x) * size.width, (l.y - r.y) * size.height)
         }
-        return FrameSample(time: time, leftWrist: point(.leftWrist), rightWrist: point(.rightWrist), shoulderWidth: shoulderWidth)
+        // Posture is measured in whole pixels at best, so five decimals lose nothing and halve the file.
+        func short(_ name: VNHumanBodyPoseObservation.JointName) -> TrackedPoint? {
+            point(name).map { p in
+                func round5(_ v: Double) -> Double { (v * 100_000).rounded() / 100_000 }
+                return TrackedPoint(x: round5(p.x), y: round5(p.y), confidence: (p.confidence * 100).rounded() / 100)
+            }
+        }
+        let body = BodyPoints(nose: short(.nose), leftEar: short(.leftEar), rightEar: short(.rightEar), leftShoulder: short(.leftShoulder),
+                              rightShoulder: short(.rightShoulder), leftHip: short(.leftHip), rightHip: short(.rightHip))
+        return FrameSample(time: time, leftWrist: point(.leftWrist), rightWrist: point(.rightWrist), shoulderWidth: shoulderWidth, body: body)
     }
 
     /// iPhones store rotation as metadata; Vision needs it stated explicitly.

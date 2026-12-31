@@ -116,6 +116,13 @@ struct ScoringView: View {
         case .independence:
             guard !analysis.hands.spans.isEmpty else { return nil }
             return "Your non-dominant hand was mirroring for \(percent(analysis.hands.fraction(.mirroring))), independent for \(percent(analysis.hands.fraction(.independent))) and resting for \(percent(analysis.hands.fraction(.resting))) of the time compared."
+        case .posture:
+            let posture = analysis.posture
+            guard !posture.points.isEmpty else { return nil }
+            return "One shoulder was higher than usual for \(percent(posture.fraction(.leftShoulderHigher, .rightShoulderHigher))) of the time, and you leaned more than usual for \(percent(posture.fraction(.leanLeft, .leanRight))). A habit that lasts the whole video won't show here."
+        case .eyeContact:
+            guard analysis.posture.points.contains(where: { $0.headDrop != nil }) else { return nil }
+            return "Your head was lowered for \(percent(analysis.posture.fraction(.headLowered))) of the time. Maestra can't see where your eyes are looking."
         default:
             return nil
         }
@@ -205,5 +212,4 @@ struct ScoringView: View {
         store.score(session) { $0.update(category.id, edit) }
     }
 
-    private func percent(_ fraction: Double) -> String { fraction.formatted(.percent.precision(.fractionLength(0))) }
 }

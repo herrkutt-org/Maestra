@@ -70,6 +70,10 @@ public struct Diagnostic: Codable, Sendable {
         public var gapIsUnclear: Bool?
         public var usesBarPattern: Bool?
         public var moments: [Moment]?
+        /// Share of the time the head was lowered, and the usual gesture in shoulder widths. Nil if not measured, or made before 0.11.
+        public var headLowered: Double?
+        public var gestureWidth: Double?
+        public var gestureHeight: Double?
 
         init(track: MotionTrack, dominant: Side, runs: [PulseRun]?, kind: SoundKind = .metronome) {
             let analysis = BeatDetector().analyse(track, hand: dominant)
@@ -82,6 +86,11 @@ public struct Diagnostic: Codable, Sendable {
             resting = hands.fraction(.resting)
             leftCoverage = track.left.coverage
             rightCoverage = track.right.coverage
+            let posture = PostureAnalyser().analyse(track)
+            headLowered = posture.points.isEmpty ? nil : posture.fraction(.headLowered)
+            let size = GestureSizer().analyse(track, dominant: dominant, tempo: tempo)
+            gestureWidth = size.usual?.width
+            gestureHeight = size.usual?.height
             guard let runs else { return }
             let sound = SoundComparison(runs: runs, gesture: beats, path: track.gesturePath(dominant), kind: kind)
             metronomeTempo = sound.steadyTempo

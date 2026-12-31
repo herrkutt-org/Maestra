@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.11.0 (2026-12-30)
+
+- **Gesture size:** usual width and height of the dominant hand's gesture in shoulder widths, a chart of both hands over time,
+  and where the gesture was clearly larger or smaller than usual.
+- **Posture:** when the head was lowered, one shoulder was higher, or the conductor leaned more than usual, compared with their
+  own usual position in the same video. Observations, not scores.
+- Green posture lines can be switched on over the video and in traced copies.
+- Sessions made before this version can be put through posture tracking again from their saved video. Scores are kept.
+- Scoring shows the posture figures beside posture and eye contact, without affecting the score.
+- Diagnostic files now also hold nose, ear, shoulder and hip positions.
+- Baton tip: tried without tape on two real clips, and not reliable enough to include.
+
 ## 0.10.0 (2026-12-30)
 
 - Compare the gesture with **recorded music**: tempo beside tempo, where the gesture moved early or late, and how quickly it

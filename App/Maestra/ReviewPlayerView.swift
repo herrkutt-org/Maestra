@@ -105,6 +105,14 @@ struct ReviewPlayerView: View {
     @ObservedObject var review: ReviewPlayer
     let track: MotionTrack
     let beats: [Beat]
+    private let hasBody: Bool
+
+    init(review: ReviewPlayer, track: MotionTrack, beats: [Beat]) {
+        self.review = review
+        self.track = track
+        self.beats = beats
+        hasBody = track.frames.contains { $0.body != nil }
+    }
 
     var body: some View {
         VStack(spacing: 14) {
@@ -126,6 +134,7 @@ struct ReviewPlayerView: View {
             layer("Dominant hand (\(review.style.dominant.rawValue))", Theme.dominant, $review.style.showsDominant)
             layer("Non-dominant hand (\(review.style.dominant.opposite.rawValue))", Theme.nonDominant, $review.style.showsNonDominant)
             layer("Beats", Theme.beat, $review.style.showsBeats)
+            if hasBody { layer("Posture", Theme.emerald, $review.style.showsPosture) }
             HStack {
                 Text("Trail length")
                 Spacer()

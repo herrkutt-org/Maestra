@@ -20,6 +20,28 @@ public struct TrackedPoint: Codable, Equatable, Sendable {
     }
 }
 
+/// The points used to describe posture. Any that were not seen are nil.
+public struct BodyPoints: Codable, Equatable, Sendable {
+    public var nose: TrackedPoint?
+    public var leftEar: TrackedPoint?
+    public var rightEar: TrackedPoint?
+    public var leftShoulder: TrackedPoint?
+    public var rightShoulder: TrackedPoint?
+    public var leftHip: TrackedPoint?
+    public var rightHip: TrackedPoint?
+
+    public init(nose: TrackedPoint? = nil, leftEar: TrackedPoint? = nil, rightEar: TrackedPoint? = nil, leftShoulder: TrackedPoint? = nil,
+                rightShoulder: TrackedPoint? = nil, leftHip: TrackedPoint? = nil, rightHip: TrackedPoint? = nil) {
+        self.nose = nose
+        self.leftEar = leftEar
+        self.rightEar = rightEar
+        self.leftShoulder = leftShoulder
+        self.rightShoulder = rightShoulder
+        self.leftHip = leftHip
+        self.rightHip = rightHip
+    }
+}
+
 /// What was detected in one video frame. A missing wrist is nil and is never guessed.
 public struct FrameSample: Codable, Sendable {
     public var time: Double
@@ -27,8 +49,11 @@ public struct FrameSample: Codable, Sendable {
     public var rightWrist: TrackedPoint?
     /// Shoulder-to-shoulder distance in pixels: the body-relative unit of length.
     public var shoulderWidth: Double?
+    /// Missing in sessions tracked before version 0.11.
+    public var body: BodyPoints?
 
-    public init(time: Double, leftWrist: TrackedPoint?, rightWrist: TrackedPoint?, shoulderWidth: Double?) {
+    public init(time: Double, leftWrist: TrackedPoint?, rightWrist: TrackedPoint?, shoulderWidth: Double?, body: BodyPoints? = nil) {
+        self.body = body
         self.time = time
         self.leftWrist = leftWrist
         self.rightWrist = rightWrist

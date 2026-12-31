@@ -88,6 +88,14 @@ do {
     let hands = HandComparator().analyse(track, dominant: style.dominant)
     print("Non-dominant hand: " + HandRelationship.Kind.allCases
         .map { String(format: "%@ %.0f%%", $0.rawValue, hands.fraction($0) * 100) }.joined(separator: ", "))
+    let posture = PostureAnalyser().analyse(track)
+    print(String(format: "Posture measured for %.0f s, head lowered %.0f%% of it", posture.measuredDuration, posture.fraction(.headLowered) * 100))
+    for m in posture.moments { print(String(format: "  %.1f to %.1f s: %@", m.start, m.end, m.kind.rawValue)) }
+    let size = GestureSizer().analyse(track, dominant: style.dominant, tempo: analysis.tempo)
+    if let usual = size.usual, let range = size.range {
+        print(String(format: "Gesture usually %.2f wide and %.2f high in shoulder widths, size from %.2f to %.2f", usual.width, usual.height, range.lowerBound, range.upperBound))
+    }
+    for m in size.moments { print(String(format: "  %.1f to %.1f s: %.0f%% of usual size", m.start, m.end, m.ratio * 100)) }
     // Looks for a metronome only. Ordinary music is reported as no clear metronome.
     do {
         let runs = try await ClickDetector().detect(input)

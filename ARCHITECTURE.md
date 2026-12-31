@@ -95,6 +95,14 @@ cope with more music; consider one if real recordings show too many unclear stre
 **20. Maestra can add to Photos but not read it.** Recordings are excluded from backups (decision 15), so the app reminds the
 conductor to save a copy. Photos may upload its copy to iCloud, which the app says.
 
+**21. Posture is relative to the same video.** Camera height, camera angle, clothing and build change the plain figures, so
+`PostureAnalyser` reports departures from the conductor's own usual position. A habit that lasts the whole video is therefore
+invisible, which the app says. A lowered head is measured from nose and ears, not from the eyes.
+
+**22. The baton tip needs a coloured marker.** Apple Vision has no baton detection. A search for a thin line leaving the hand was
+right in only a few of 64 frames of two real clips: the stick blurs into a fan at 30 fps, disappears against light clothing, and
+door frames look like batons.
+
 ## Known limits
 
 - **Lightly tested on real people:** one clip, checked by eye. The measured accuracy figures come from a drawn figure.
@@ -107,7 +115,7 @@ conductor to save a copy. Photos may upload its copy to iCloud, which the app sa
   32% to 5%, so treat the split as approximate. Changes between states can be up to about a second off. Both hands
   moving the same way sideways, not as mirror images, counts as independent.
 - 2D only: movement towards or away from the camera is mostly invisible.
-- Wrists only: no fingers or baton detection yet.
+- No fingers or baton detection yet. Posture limits (0.09 shoulder widths, 4 degrees) were set by eye on two clips of one person.
 - If hands cross or are hidden, left and right may swap. Sudden swaps are cut; slow ones may not be.
 - The largest person at the start is assumed to be the conductor. Only the conductor should be in shot (decision 16).
 - Speed on the development Mac (M2) was about 100 frames per second on the 6-second 720p simulated clip, and 24 on a

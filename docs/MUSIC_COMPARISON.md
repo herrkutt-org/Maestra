@@ -2,7 +2,7 @@
 
 > **Status: metronome stage built. Tempo passed its first real recording. Early and late were rebuilt in 0.8 after failing it, and
 > need a second recording to confirm.**
-> Recorded music is built (0.10) but not yet tried on a real conducting video. Live ensemble is not built. Requested by the product owner on 2026-12-30.
+> Recorded music is built (0.10) but not yet tried on a real conducting video. Live ensemble is not built, and is postponed while recordings are only possible at home. Requested by the product owner on 2026-12-30.
 
 ## What it does
 

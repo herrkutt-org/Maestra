@@ -32,6 +32,9 @@ do {
     row("Mirroring, %", number(old.mirroring * 100), number(new.mirroring * 100))
     row("Independent, %", number(old.independent * 100), number(new.independent * 100))
     row("Resting, %", number(old.resting * 100), number(new.resting * 100))
+    row("Head lowered, %", number(old.headLowered.map { $0 * 100 }), number(new.headLowered.map { $0 * 100 }))
+    row("Gesture width", number(old.gestureWidth, 2), number(new.gestureWidth, 2))
+    row("Gesture height", number(old.gestureHeight, 2), number(new.gestureHeight, 2))
     row("Metronome or music heard", number(old.metronomeTempo), number(new.metronomeTempo))
     func gap(_ results: Diagnostic.Results) -> String { results.gapIsUnclear == true ? "unclear" : number(results.usualGap.map { $0 * 1000 }, 0) }
     row("Usual gap, ms", gap(old), gap(new))
