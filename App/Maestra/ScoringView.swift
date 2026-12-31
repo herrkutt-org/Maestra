@@ -110,6 +110,11 @@ struct ScoringView: View {
     /// What Maestra measured that bears on this category. It never sets the score.
     private var measured: String? {
         switch category.id {
+        case .beat:
+            guard let spread = analysis.pattern.spread, let rebound = analysis.pattern.rebound else { return nil }
+            func number(_ value: Double) -> String { value.formatted(.number.precision(.fractionLength(2))) }
+            let bar = analysis.pattern.beatsPerBar.map { $0 == 1 ? " The movement repeated every beat." : " The movement repeated every \($0) beats." } ?? " No regularly repeating pattern was found."
+            return "The middle half of your beats landed within \(number(spread)) shoulder widths of height, and your hand usually rose \(number(rebound)) after a beat.\(bar) Maestra can't tell how clear a beat looks to a player."
         case .tempo:
             guard let tempo = analysis.beats.tempo, let variation = analysis.beats.variation else { return nil }
             return "About \(Int(tempo.rounded())) beats per minute, with beat spacing typically varying by \(percent(variation)). Part of that comes from the shape of the pattern."
@@ -161,6 +166,7 @@ struct ScoringView: View {
         VStack(alignment: .leading, spacing: 6) {
             Label("Maestra's estimate", systemImage: "waveform.path").font(.subheadline.weight(.semibold))
             Text(text).font(.subheadline)
+            if category.id == .beat { PatternChanges(pattern: analysis.pattern) { review.play(from: $0) }.font(.subheadline) }
             if showsSizes { SizeMoments(size: analysis.size) { review.play(from: $0) }.font(.subheadline) }
             if category.id == .eyeContact { headMoments.font(.subheadline) }
             Text("Experimental. It doesn't affect your score.").font(.footnote).foregroundStyle(Theme.secondary)

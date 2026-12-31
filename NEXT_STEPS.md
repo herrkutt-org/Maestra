@@ -17,11 +17,13 @@
 6. **Check posture and gesture size (0.11, 0.12)** on the iPhone: does the conductor agree with the moments listed, and with the head
    going into starts and marked cues? Do they help while scoring dynamics, economy of motion and eye contact? For a session made
    before 0.11, tap **Measure posture**.
-7. **Record a clip with tape on the baton,** so tip tracking can be built: fluorescent green tape around the last 5 cm, 60 fps,
+7. **Check the beat pattern (0.13)** on the iPhone: does the drawing look like the conductor's own pattern, is the number of beats
+   in the bar right, and did the pattern really change in the passages listed? Try a clip in three, which has not been tested.
+8. **Record a clip with tape on the baton,** so tip tracking can be built: fluorescent green tape around the last 5 cm, 60 fps,
    bright light, plain background, no green in shot. Clip A: hold the baton still in five directions, a few seconds each.
    Clip B: 4/4 at 80 for a minute. Without tape the tip can't be followed: tried on 64 real frames on 2026-12-30.
-8. **Live ensemble is postponed.** Everything above can be recorded at home.
-9. **Use diagnostic files:** the conductor exports one from a session, then run
+9. **Live ensemble is postponed.** Everything above can be recorded at home.
+10. **Use diagnostic files:** the conductor exports one from a session, then run
    `scripts/diagnose.sh "path/to/file.maestra.json"`. Never commit these files.
 
 The full order is in `ROADMAP.md`.

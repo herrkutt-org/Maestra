@@ -106,6 +106,10 @@ door frames look like batons.
 **23. A start is only named after clear stillness.** The first evenly spaced beat was tried and gave 0:12 for a clip already under
 way at 0:00. `StartFinder` needs the hand still for 0.8 seconds. The conductor's own marks cover everything else.
 
+**24. The bar is found by laying the movement over itself.** The shortest number of beats after which the path clearly repeats is
+the bar, so no metre has to be entered. A measurement is only added if it hardly changes when worked out from every other frame of
+real clips. AI scoring was priced on 2026-12-30 and set aside by the owner in favour of more measurements.
+
 ## Known limits
 
 - **Lightly tested on real people:** one clip, checked by eye. The measured accuracy figures come from a drawn figure.

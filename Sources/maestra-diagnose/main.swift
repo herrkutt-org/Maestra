@@ -35,6 +35,11 @@ do {
     row("Head lowered, %", number(old.headLowered.map { $0 * 100 }), number(new.headLowered.map { $0 * 100 }))
     row("Gesture width", number(old.gestureWidth, 2), number(new.gestureWidth, 2))
     row("Gesture height", number(old.gestureHeight, 2), number(new.gestureHeight, 2))
+    row("Beat height spread", number(old.beatSpread, 2), number(new.beatSpread, 2))
+    row("Rebound", number(old.rebound, 2), number(new.rebound, 2))
+    row("Average hand speed", number(old.handSpeed, 2), number(new.handSpeed, 2))
+    row("Beats in the bar", old.beatsPerBar.map(String.init) ?? "-", new.beatsPerBar.map(String.init) ?? "-")
+    row("Difference between bars", number(old.barDifference, 2), number(new.barDifference, 2))
     row("Metronome or music heard", number(old.metronomeTempo), number(new.metronomeTempo))
     func gap(_ results: Diagnostic.Results) -> String { results.gapIsUnclear == true ? "unclear" : number(results.usualGap.map { $0 * 1000 }, 0) }
     row("Usual gap, ms", gap(old), gap(new))

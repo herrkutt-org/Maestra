@@ -14,6 +14,8 @@ Each step should be tested by the conductor before the next begins. The last col
 | 0.7–0.8 | Metronome stage of the music and conducting comparison | Tempo on one real recording ✔ · Early and late ☐ | New |
 | 0.9 | Recording in the app, with a setup guide, framing checks and a metronome | A clip recorded in the app is analysed on the phone ☐ | v1.0 |
 | 0.10 | Recorded-music stage of the comparison, and a reminder to save recordings | Real clips with music ☐ | New |
+| 0.11–0.12 | Gesture size and posture, also shown while scoring | The conductor agrees with the moments listed ☐ | v1.2 |
+| 0.13 | Beat pattern: its shape, evenness, rebound and hand speed | Flagged passages checked by eye in two clips ✔ · The conductor agrees ☐ | v1.2 |
 
 ## To come, in order
 
@@ -30,7 +32,7 @@ Each step should be tested by the conductor before the next begins. The last col
 | 9 | **Score comparison** from MusicXML | To be defined | v1.5 |
 | 10 | **PDF reports and faculty review** | To be defined | v2.0 |
 
-Smoothness and rebound are not built yet. They need 60 fps recordings.
+Smoothness and sharpness at the beat are not built yet. They need 60 fps recordings. Rebound height was added in 0.13.
 
 **Order change:** tracking was built before the brief's v1.0 because it is the riskiest part and could be tested without Xcode.
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.13.0 (2026-12-30)
+
+- **Beat pattern:** a drawing of one real bar, after how many beats the movement repeats, how alike neighbouring bars were, and
+  passages where the pattern changed.
+- Where each beat landed compared with the usual height, how far the hand rises after a beat, and hand speed. All in shoulder widths.
+- Scoring shows the beat pattern figures beside beat clarity, without affecting the score. Diagnostic files include them.
+- On two real clips each figure hardly changed when worked out from every other frame. Smoothness and sharpness at the beat did
+  change, so they are left out until there are 60 fps recordings.
+
 ## 0.12.0 (2026-12-30)
 
 - Scoring shows gesture size, with its larger and smaller passages ready to play, beside dynamics and economy of motion.

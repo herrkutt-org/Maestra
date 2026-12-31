@@ -74,6 +74,12 @@ public struct Diagnostic: Codable, Sendable {
         public var headLowered: Double?
         public var gestureWidth: Double?
         public var gestureHeight: Double?
+        /// The beat pattern, in shoulder widths. Nil if not measured, or made before 0.13.
+        public var beatSpread: Double?
+        public var rebound: Double?
+        public var handSpeed: Double?
+        public var beatsPerBar: Int?
+        public var barDifference: Double?
 
         init(track: MotionTrack, dominant: Side, runs: [PulseRun]?, kind: SoundKind = .metronome) {
             let analysis = BeatDetector().analyse(track, hand: dominant)
@@ -91,6 +97,12 @@ public struct Diagnostic: Codable, Sendable {
             let size = GestureSizer().analyse(track, dominant: dominant, tempo: tempo)
             gestureWidth = size.usual?.width
             gestureHeight = size.usual?.height
+            let pattern = PatternAnalyser().analyse(track, hand: dominant, beats: analysis)
+            beatSpread = pattern.spread
+            rebound = pattern.rebound
+            handSpeed = pattern.averageSpeed
+            beatsPerBar = pattern.beatsPerBar
+            barDifference = pattern.barDifference
             guard let runs else { return }
             let sound = SoundComparison(runs: runs, gesture: beats, path: track.gesturePath(dominant), kind: kind)
             metronomeTempo = sound.steadyTempo
